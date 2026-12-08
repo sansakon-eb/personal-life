@@ -1041,13 +1041,17 @@
 
       <div class="space-y-3">
         <div>
-          <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
-          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL (ลงท้ายด้วย /exec หรือวางเฉพาะ Deployment ID ก็ได้)</label>
+          <input type="url" id="gasUrlInput" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
         </div>
         <div>
           <label for="gasSecretKeyInput" class="block text-xs font-semibold text-teal-800 mb-1">รหัสลับความปลอดภัย (Secret Key) * — ต้องตรงกับ API_SECRET_KEY ใน Code.gs</label>
-          <input type="password" id="gasSecretKeyInput" placeholder="กรอกรหัสลับส่วนตัวของคุณ (เก็บเฉพาะในเครื่องนี้ ไม่ขึ้น GitHub)" class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-teal-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <div class="flex items-center gap-2">
+            <input type="password" id="gasSecretKeyInput" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="กรอกรหัสลับส่วนตัวของคุณ (ระวังตัวพิมพ์เล็ก-ใหญ่บนมือถือ)" class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-teal-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <button type="button" onclick="toggleSecretKeyVisibility()" id="toggleSecretBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">แสดงรหัส</button>
+          </div>
         </div>
+        <div id="googleConnDiagBox" class="hidden p-3.5 rounded-xl text-xs leading-relaxed border"></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="gasSheetIdInput" class="block text-xs font-semibold text-slate-700 mb-1">Google Sheet ID (เว้นว่างได้หากผูกสคริปต์ใน Sheet)</label>
@@ -1065,13 +1069,17 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button type="button" onclick="saveGoogleConfigAndSync()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold">
-          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-          <span>บันทึกการตั้งค่า & ซิงค์ขึ้น Google ตอนนี้</span>
+        <button type="button" id="btnTestAndSaveGoogle" onclick="saveGoogleConfigAndSync()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>ทดสอบการเชื่อมต่อ & บันทึก</span>
         </button>
         <button type="button" onclick="pullFromGoogleSheets()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs sm:text-sm font-semibold">
           <i data-lucide="cloud-download" class="w-4 h-4"></i>
-          <span>ดึงข้อมูลล่าสุดจาก Google Sheet</span>
+          <span>ดึงข้อมูลจาก Google Sheet</span>
+        </button>
+        <button type="button" onclick="copyMobileQuickSetupLink()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>คัดลอกลิงก์เปิดบนมือถือ (ไม่ต้องพิมพ์ใหม่)</span>
         </button>
       </div>
 
@@ -3156,16 +3164,12 @@
       }
       showToast('กำลังซิงค์กำหนดการเข้า Google Calendar...');
       try {
-        var res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
+        var res = await gasFetchPost(url, {
             action: 'syncCalendar',
             secretKey: (state.googleConfig && state.googleConfig.secretKey) || '',
             items: enriched,
             spreadsheetId: state.googleConfig.spreadsheetId || ''
-          })
-        });
+          });
         var data = await res.json();
         if (data && data.ok) {
           (data.synced || []).forEach(function(s) {
@@ -4022,6 +4026,105 @@
     // =========================================================================
     // 14. GOOGLE SHEETS / DRIVE / CALENDAR SYNC & BACKUP
     // =========================================================================
+        function normalizeGasUrl(raw) {
+      var s = String(raw || '').trim().replace(/^["']+|["']+$/g, '');
+      if (!s) return '';
+      // If user pasted only Deployment ID (e.g. AKfycb...)
+      if (/^AKfyc[a-zA-Z0-9_-]{20,}$/.test(s)) {
+        return 'https://script.google.com/macros/s/' + s + '/exec';
+      }
+      // Remove multi-account /u/0/ or /u/1/ segment that causes redirect/CORS login errors
+      s = s.replace(/\/macros\/u\/\d+\/s\//, '/macros/s/');
+      return s;
+    }
+
+    async function gasFetchPost(url, bodyObj) {
+      var cleanUrl = normalizeGasUrl(url);
+      return await fetch(cleanUrl, {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        redirect: 'follow',
+        body: JSON.stringify(bodyObj)
+      });
+    }
+
+    function setConnDiag(type, htmlMsg) {
+      var box = document.getElementById('googleConnDiagBox');
+      if (!box) return;
+      box.classList.remove('hidden', 'bg-blue-50', 'border-blue-200', 'text-blue-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+      if (type === 'loading') {
+        box.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-900');
+      } else if (type === 'ok') {
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      } else {
+        box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+      }
+      box.innerHTML = htmlMsg;
+    }
+
+    function toggleSecretKeyVisibility() {
+      var inp = document.getElementById('gasSecretKeyInput');
+      var btn = document.getElementById('toggleSecretBtn');
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        if (btn) btn.textContent = 'ซ่อนรหัส';
+      } else {
+        inp.type = 'password';
+        if (btn) btn.textContent = 'แสดงรหัส';
+      }
+    }
+
+    function copyMobileQuickSetupLink() {
+      var url = normalizeGasUrl(document.getElementById('gasUrlInput').value);
+      var key = document.getElementById('gasSecretKeyInput').value.trim();
+      var shId = document.getElementById('gasSheetIdInput').value.trim();
+      var drId = document.getElementById('gasDriveFolderInput').value.trim();
+      if (!url || !key) {
+        setConnDiag('err', '<strong>กรุณากรอก Web App URL และรหัสลับ (Secret Key) ให้ครบก่อนคัดลอกลิงก์เข้ามือถือ</strong>');
+        return;
+      }
+      var payload = btoa(unescape(encodeURIComponent(JSON.stringify({ u: url, k: key, s: shId, d: drId }))));
+      var base = window.location.origin + window.location.pathname;
+      var fullLink = base + '#setup=' + payload;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullLink).then(function() {
+            showToast('คัดลอกลิงก์ส่วนตัวสำหรับเปิดบนมือถือแล้ว (ส่งเข้าแชทส่วนตัวในมือถือแล้วแตะเปิดได้เลย)');
+          }).catch(function() { fallbackCopyText(fullLink); });
+        } else {
+          fallbackCopyText(fullLink);
+        }
+      } catch (e) {
+        fallbackCopyText(fullLink);
+      }
+    }
+
+    function consumeHashSetupIfPresent() {
+      try {
+        var h = window.location.hash || '';
+        if (h.indexOf('#setup=') === 0) {
+          var b64 = h.slice(7);
+          var decoded = JSON.parse(decodeURIComponent(escape(atob(b64))));
+          if (decoded && decoded.u) {
+            state.googleConfig = Object.assign(state.googleConfig || {}, {
+              webAppUrl: normalizeGasUrl(decoded.u),
+              secretKey: decoded.k || '',
+              spreadsheetId: decoded.s || '',
+              driveFolderId: decoded.d || '',
+              autoSync: true
+            });
+            persistState(false);
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            showToast('ผูกการเชื่อมต่อ Google อัตโนมัติสำเร็จ! กำลังดึงข้อมูลจาก Sheet...');
+          }
+        }
+      } catch (e) {}
+    }
+
     function updateSyncBadge() {
       var badge = document.getElementById('syncStatusBadge');
       if (!badge) return;
@@ -4052,25 +4155,105 @@
       document.getElementById('gasSheetIdInput').value = cfg.spreadsheetId || '';
       document.getElementById('gasDriveFolderInput').value = cfg.driveFolderId || '';
       document.getElementById('gasAutoSyncCheck').checked = cfg.autoSync !== false;
+      var dBox = document.getElementById('googleConnDiagBox'); if (dBox) dBox.classList.add('hidden');
       document.getElementById('googleModal').classList.remove('hidden');
     }
 
-    function saveGoogleConfigAndSync() {
-      state.googleConfig = {
-        webAppUrl: document.getElementById('gasUrlInput').value.trim(),
-        secretKey: document.getElementById('gasSecretKeyInput').value.trim(),
-        spreadsheetId: document.getElementById('gasSheetIdInput').value.trim(),
-        driveFolderId: document.getElementById('gasDriveFolderInput').value.trim(),
-        autoSync: document.getElementById('gasAutoSyncCheck').checked,
-        lastSyncAt: state.googleConfig ? state.googleConfig.lastSyncAt : ''
-      };
-      persistState(false);
-      updateSyncBadge();
-      if (state.googleConfig.webAppUrl) {
-        closeModal('googleModal');
-        syncNowToGoogle(false);
-      } else {
-        showToast('บันทึกการตั้งค่าแล้ว (ใส่ Web App URL เมื่อต้องการซิงค์ขึ้น Google)');
+    async function saveGoogleConfigAndSync() {
+      var rawUrl = document.getElementById('gasUrlInput').value;
+      var cleanUrl = normalizeGasUrl(rawUrl);
+      document.getElementById('gasUrlInput').value = cleanUrl;
+      var secretKey = document.getElementById('gasSecretKeyInput').value.trim();
+      var sheetId = document.getElementById('gasSheetIdInput').value.trim();
+      var driveId = document.getElementById('gasDriveFolderInput').value.trim();
+
+      if (!cleanUrl) {
+        setConnDiag('err', '<strong>กรุณาวาง Google Apps Script Web App URL</strong> (ที่ลงท้ายด้วย <code>/exec</code>)');
+        return;
+      }
+      if (/\/dev(\?|$)/.test(cleanUrl)) {
+        setConnDiag('err', '<strong>ลิงก์นี้ลงท้ายด้วย <code>/dev</code> (ลิงก์ทดสอบ)</strong> ซึ่งจะเชื่อมต่อจากมือถือและเว็บภายนอกไม่ได้ กรุณาใช้ลิงก์จากเมนู <strong>Deploy &gt; Manage deployments</strong> ที่ลงท้ายด้วย <code>/exec</code> แทนครับ');
+        return;
+      }
+      if (cleanUrl.indexOf('https://script.google.com/macros/s/') !== 0) {
+        setConnDiag('err', '<strong>รูปแบบ URL ไม่ถูกต้อง</strong> ต้องขึ้นต้นด้วย <code>https://script.google.com/macros/s/.../exec</code>');
+        return;
+      }
+      if (!secretKey) {
+        setConnDiag('err', '<strong>กรุณากรอกรหัสลับ (Secret Key)</strong> ให้ตรงกับค่า <code>API_SECRET_KEY</code> บรรทัดบนสุดในไฟล์ Code.gs ของคุณ');
+        return;
+      }
+
+      setConnDiag('loading', 'กำลังทดสอบการเชื่อมต่อกับ Google Apps Script และตรวจสอบรหัสลับ...');
+
+      try {
+        var res = await gasFetchPost(cleanUrl, {
+          action: 'loadAll',
+          secretKey: secretKey,
+          spreadsheetId: sheetId
+        });
+        var text = await res.text();
+        var json = null;
+        try { json = JSON.parse(text); } catch (parseErr) {}
+
+        if (!json) {
+          setConnDiag('err', '<strong>Google Apps Script ไม่ได้ตอบกลับเป็นข้อมูล JSON</strong><br>• ตรวจสอบว่าตอนกด Deploy ตั้งค่า <strong>Who has access (ผู้ที่มีสิทธิ์เข้าถึง)</strong> เป็น <strong>Anyone (ทุกคน)</strong> แล้ว (ไม่ใช่ Only myself)');
+          return;
+        }
+
+        if (!json.ok) {
+          if (json.authError) {
+            setConnDiag('err',
+              '<strong>ติดต่อลิงก์ Google สำเร็จแล้ว แต่ "รหัสลับ (Secret Key)" ไม่ตรงกัน!</strong><br>' +
+              '1. เปิด Apps Script ดูบรรทัดบนสุด <code>const API_SECRET_KEY = '...';</code> ว่าเปลี่ยนจากคำว่า <em>ตั้งรหัสลับของคุณตรงนี้</em> เป็นรหัสของคุณแล้ว (กดปุ่ม "แสดงรหัส" ด้านบนเพื่อเช็กตัวพิมพ์เล็ก-ใหญ่)<br>' +
+              '2. <strong>สำคัญมาก:</strong> หลังแก้รหัสใน Apps Script การกด Save เฉยๆ จะยังไม่อัปเดตลิงก์ ต้องกด <strong>Deploy &gt; Manage deployments &gt; รูปดินสอ ✎ &gt; ช่อง Version เลือก New version &gt; กด Deploy</strong> (และหากเผลอกด New deployment ลิงก์ /exec จะเปลี่ยนใหม่ ต้องนำลิงก์ใหม่มาวางครับ)'
+            );
+          } else {
+            setConnDiag('err', '<strong>เกิดข้อผิดพลาดจาก Apps Script:</strong> ' + escapeHtml(json.error || 'ไม่ทราบสาเหตุ'));
+          }
+          return;
+        }
+
+        // Connection & Secret Key verified 100%!
+        state.googleConfig = {
+          webAppUrl: cleanUrl,
+          secretKey: secretKey,
+          spreadsheetId: sheetId,
+          driveFolderId: driveId,
+          autoSync: true,
+          lastSyncAt: new Date().toISOString()
+        };
+
+        var cloudData = json.data || {};
+        var hasExistingSheetRows =
+          (cloudData.Payments_Rules && cloudData.Payments_Rules.length > 0) ||
+          (cloudData.Transactions && cloudData.Transactions.length > 0) ||
+          (cloudData.Maintenance && cloudData.Maintenance.length > 0);
+
+        if (hasExistingSheetRows) {
+          applyCloudDataToState(cloudData);
+        }
+
+        var nowDt = new Date();
+        lastSyncTimeLabel = pad2(nowDt.getHours()) + ':' + pad2(nowDt.getMinutes()) + ':' + pad2(nowDt.getSeconds());
+        lastSyncStateUi = 'ok';
+        persistState(false);
+        updateSyncBadge();
+        switchTab(activeTab);
+
+        setConnDiag('ok', '<strong>เชื่อมต่อ Google Sheets สำเร็จเรียบร้อย!</strong> ดึงข้อมูลล่าสุดเข้าเครื่องแล้ว และเปิดโหมดซิงค์อัตโนมัติทุกครั้งที่กดบันทึกแล้ว');
+        showToast('เชื่อมต่อ Google สำเร็จเรียบร้อย ✓');
+
+        if (!hasExistingSheetRows) {
+          syncNowToGoogle(true);
+        }
+        setTimeout(function() { closeModal('googleModal'); }, 1200);
+      } catch (err) {
+        setConnDiag('err',
+          '<strong>เบราว์เซอร์ติดต่อลิงก์ Apps Script ไม่ได้</strong><br>' +
+          '• ตรวจสอบว่าคัดลอกลิงก์ <code>/exec</code> มาครบทุกตัวอักษร<br>' +
+          '• ตรวจสอบว่าใน Apps Script ตั้งค่า <strong>Who has access: Anyone (ทุกคน)</strong> แล้วกด Authorize สิทธิ์เรียบร้อย'
+        );
       }
     }
 
@@ -4093,18 +4276,14 @@
         var st = statusMap[sKeys[i]];
         if (st && st.slipData && st.slipData.indexOf('data:image') === 0 && !st.slipDriveUrl) {
           try {
-            var r1 = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
+            var r1 = await gasFetchPost(url, {
                 action: 'uploadImage',
                 secretKey: secretKey,
                 base64Data: st.slipData,
                 fileName: st.slipFileName || ('slip_' + sKeys[i] + '.jpg'),
                 folderType: 'Slips',
                 customFolderId: driveFolderId
-              })
-            });
+              });
             var j1 = await r1.json();
             if (j1 && j1.ok && j1.fileUrl) {
               st.slipDriveUrl = j1.fileUrl;
@@ -4118,18 +4297,14 @@
         var tx = txs[j];
         if (tx && tx.receiptData && tx.receiptData.indexOf('data:image') === 0 && !tx.receiptDriveUrl) {
           try {
-            var r2 = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
+            var r2 = await gasFetchPost(url, {
                 action: 'uploadImage',
                 secretKey: secretKey,
                 base64Data: tx.receiptData,
                 fileName: tx.receiptFileName || ('receipt_' + tx.id + '.jpg'),
                 folderType: 'Receipts',
                 customFolderId: driveFolderId
-              })
-            });
+              });
             var j2 = await r2.json();
             if (j2 && j2.ok && j2.fileUrl) {
               tx.receiptDriveUrl = j2.fileUrl;
@@ -4208,17 +4383,13 @@
           customRecipes: state.customRecipes
         };
 
-        var res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
+        var res = await gasFetchPost(url, {
             action: 'syncAll',
             secretKey: secretKey,
             spreadsheetId: sheetId,
             driveFolderId: folderId,
             payload: payload
-          })
-        });
+          });
         var json = await res.json();
         if (json && json.ok) {
           var nowDt = new Date();
@@ -4345,15 +4516,11 @@
       var url = (state.googleConfig && state.googleConfig.webAppUrl || '').trim();
       if (!url || url.indexOf('https://script.google.com/') !== 0) return;
       try {
-        var res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
+        var res = await gasFetchPost(url, {
             action: 'loadAll',
             secretKey: (state.googleConfig && state.googleConfig.secretKey) || '',
             spreadsheetId: state.googleConfig.spreadsheetId || ''
-          })
-        });
+          });
         var json = await res.json();
         if (json && json.ok && json.data) {
           applyCloudDataToState(json.data);
@@ -4377,14 +4544,10 @@
       }
       showToast('กำลังดึงข้อมูลจาก Google Sheets...');
       try {
-        var res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
+        var res = await gasFetchPost(url, {
             action: 'loadAll',
             secretKey: document.getElementById('gasSecretKeyInput').value.trim() || (state.googleConfig && state.googleConfig.secretKey) || '',
             spreadsheetId: document.getElementById('gasSheetIdInput').value.trim()
-          })
         });
         var json = await res.json();
         if (json && json.ok && json.data) {
@@ -4506,6 +4669,7 @@
     // =========================================================================
     window.addEventListener('DOMContentLoaded', function() {
       loadState();
+      consumeHashSetupIfPresent();
       populateVeggieBatchesDropdown();
       renderDashboard();
       if (window.lucide) window.lucide.createIcons();
