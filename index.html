@@ -1069,13 +1069,13 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button type="button" id="btnTestAndSaveGoogle" onclick="saveGoogleConfigAndSync()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold">
-          <i data-lucide="check-circle" class="w-4 h-4"></i>
-          <span>ทดสอบการเชื่อมต่อ & บันทึก</span>
+        <button type="button" onclick="saveGoogleConfigAndSync()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold">
+          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+          <span>บันทึกการตั้งค่า & ซิงค์ขึ้น Google ตอนนี้</span>
         </button>
         <button type="button" onclick="pullFromGoogleSheets()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs sm:text-sm font-semibold">
           <i data-lucide="cloud-download" class="w-4 h-4"></i>
-          <span>ดึงข้อมูลจาก Google Sheet</span>
+          <span>ดึงข้อมูลล่าสุดจาก Google Sheet</span>
         </button>
         <button type="button" onclick="copyMobileQuickSetupLink()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
@@ -3164,12 +3164,18 @@
       }
       showToast('กำลังซิงค์กำหนดการเข้า Google Calendar...');
       try {
-        var res = await gasFetchPost(url, {
+        var res = await fetch(normalizeGasUrl(url), {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          redirect: 'follow',
+          body: JSON.stringify({
             action: 'syncCalendar',
             secretKey: (state.googleConfig && state.googleConfig.secretKey) || '',
             items: enriched,
             spreadsheetId: state.googleConfig.spreadsheetId || ''
-          });
+          })
+        });
         var data = await res.json();
         if (data && data.ok) {
           (data.synced || []).forEach(function(s) {
@@ -4029,11 +4035,9 @@
         function normalizeGasUrl(raw) {
       var s = String(raw || '').trim().replace(/^["']+|["']+$/g, '');
       if (!s) return '';
-      // If user pasted only Deployment ID (e.g. AKfycb...)
       if (/^AKfyc[a-zA-Z0-9_-]{20,}$/.test(s)) {
         return 'https://script.google.com/macros/s/' + s + '/exec';
       }
-      // Remove multi-account /u/0/ or /u/1/ segment that causes redirect/CORS login errors
       s = s.replace(/\/macros\/u\/\d+\/s\//, '/macros/s/');
       return s;
     }
@@ -4172,7 +4176,7 @@
         return;
       }
       if (/\/dev(\?|$)/.test(cleanUrl)) {
-        setConnDiag('err', '<strong>ลิงก์นี้ลงท้ายด้วย <code>/dev</code> (ลิงก์ทดสอบ)</strong> ซึ่งจะเชื่อมต่อจากมือถือและเว็บภายนอกไม่ได้ กรุณาใช้ลิงก์จากเมนู <strong>Deploy &gt; Manage deployments</strong> ที่ลงท้ายด้วย <code>/exec</code> แทนครับ');
+        setConnDiag('err', '<strong>ลิงก์นี้ลงท้ายด้วย <code>/dev</code> (ลิงก์ทดสอบ)</strong> ซึ่งเชื่อมต่อจากมือถือและเว็บภายนอกไม่ได้ กรุณาใช้ลิงก์จากเมนู <strong>Deploy &gt; Manage deployments</strong> ที่ลงท้ายด้วย <code>/exec</code> แทนครับ');
         return;
       }
       if (cleanUrl.indexOf('https://script.google.com/macros/s/') !== 0) {
@@ -4205,7 +4209,7 @@
           if (json.authError) {
             setConnDiag('err',
               '<strong>ติดต่อลิงก์ Google สำเร็จแล้ว แต่ "รหัสลับ (Secret Key)" ไม่ตรงกัน!</strong><br>' +
-              '1. เปิด Apps Script ดูบรรทัดบนสุด <code>const API_SECRET_KEY = '...';</code> ว่าเปลี่ยนจากคำว่า <em>ตั้งรหัสลับของคุณตรงนี้</em> เป็นรหัสของคุณแล้ว (กดปุ่ม "แสดงรหัส" ด้านบนเพื่อเช็กตัวพิมพ์เล็ก-ใหญ่)<br>' +
+              '1. เปิด Apps Script ดูบรรทัดบนสุด <code>const API_SECRET_KEY = "...";</code> ว่าเปลี่ยนจากคำว่า <em>ตั้งรหัสลับของคุณตรงนี้</em> เป็นรหัสของคุณแล้ว (กดปุ่ม "แสดงรหัส" ด้านบนเพื่อเช็กตัวพิมพ์เล็ก-ใหญ่)<br>' +
               '2. <strong>สำคัญมาก:</strong> หลังแก้รหัสใน Apps Script การกด Save เฉยๆ จะยังไม่อัปเดตลิงก์ ต้องกด <strong>Deploy &gt; Manage deployments &gt; รูปดินสอ ✎ &gt; ช่อง Version เลือก New version &gt; กด Deploy</strong> (และหากเผลอกด New deployment ลิงก์ /exec จะเปลี่ยนใหม่ ต้องนำลิงก์ใหม่มาวางครับ)'
             );
           } else {
@@ -4214,7 +4218,6 @@
           return;
         }
 
-        // Connection & Secret Key verified 100%!
         state.googleConfig = {
           webAppUrl: cleanUrl,
           secretKey: secretKey,
@@ -4276,14 +4279,20 @@
         var st = statusMap[sKeys[i]];
         if (st && st.slipData && st.slipData.indexOf('data:image') === 0 && !st.slipDriveUrl) {
           try {
-            var r1 = await gasFetchPost(url, {
+            var r1 = await fetch(normalizeGasUrl(url), {
+              method: 'POST',
+              mode: 'cors',
+              credentials: 'omit',
+              redirect: 'follow',
+              body: JSON.stringify({
                 action: 'uploadImage',
                 secretKey: secretKey,
                 base64Data: st.slipData,
                 fileName: st.slipFileName || ('slip_' + sKeys[i] + '.jpg'),
                 folderType: 'Slips',
                 customFolderId: driveFolderId
-              });
+              })
+            });
             var j1 = await r1.json();
             if (j1 && j1.ok && j1.fileUrl) {
               st.slipDriveUrl = j1.fileUrl;
@@ -4297,14 +4306,20 @@
         var tx = txs[j];
         if (tx && tx.receiptData && tx.receiptData.indexOf('data:image') === 0 && !tx.receiptDriveUrl) {
           try {
-            var r2 = await gasFetchPost(url, {
+            var r2 = await fetch(normalizeGasUrl(url), {
+              method: 'POST',
+              mode: 'cors',
+              credentials: 'omit',
+              redirect: 'follow',
+              body: JSON.stringify({
                 action: 'uploadImage',
                 secretKey: secretKey,
                 base64Data: tx.receiptData,
                 fileName: tx.receiptFileName || ('receipt_' + tx.id + '.jpg'),
                 folderType: 'Receipts',
                 customFolderId: driveFolderId
-              });
+              })
+            });
             var j2 = await r2.json();
             if (j2 && j2.ok && j2.fileUrl) {
               tx.receiptDriveUrl = j2.fileUrl;
@@ -4383,13 +4398,19 @@
           customRecipes: state.customRecipes
         };
 
-        var res = await gasFetchPost(url, {
+        var res = await fetch(normalizeGasUrl(url), {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          redirect: 'follow',
+          body: JSON.stringify({
             action: 'syncAll',
             secretKey: secretKey,
             spreadsheetId: sheetId,
             driveFolderId: folderId,
             payload: payload
-          });
+          })
+        });
         var json = await res.json();
         if (json && json.ok) {
           var nowDt = new Date();
@@ -4516,11 +4537,17 @@
       var url = (state.googleConfig && state.googleConfig.webAppUrl || '').trim();
       if (!url || url.indexOf('https://script.google.com/') !== 0) return;
       try {
-        var res = await gasFetchPost(url, {
+        var res = await fetch(normalizeGasUrl(url), {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          redirect: 'follow',
+          body: JSON.stringify({
             action: 'loadAll',
             secretKey: (state.googleConfig && state.googleConfig.secretKey) || '',
             spreadsheetId: state.googleConfig.spreadsheetId || ''
-          });
+          })
+        });
         var json = await res.json();
         if (json && json.ok && json.data) {
           applyCloudDataToState(json.data);
@@ -4544,10 +4571,16 @@
       }
       showToast('กำลังดึงข้อมูลจาก Google Sheets...');
       try {
-        var res = await gasFetchPost(url, {
+        var res = await fetch(normalizeGasUrl(url), {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          redirect: 'follow',
+          body: JSON.stringify({
             action: 'loadAll',
             secretKey: document.getElementById('gasSecretKeyInput').value.trim() || (state.googleConfig && state.googleConfig.secretKey) || '',
             spreadsheetId: document.getElementById('gasSheetIdInput').value.trim()
+          })
         });
         var json = await res.json();
         if (json && json.ok && json.data) {
