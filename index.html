@@ -119,9 +119,9 @@
             <p class="text-teal-100 text-xs sm:text-sm mt-1">ข้อมูลทุกส่วนเชื่อมโยงกัน พร้อมส่งขึ้น Google Sheets, เก็บรูปสลิป/ใบเสร็จใน Google Drive และแจ้งเตือนใน Google Calendar</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="syncNowToGoogle()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-teal-900 font-semibold text-xs sm:text-sm shadow-sm hover:bg-teal-50 transition">
+            <button type="button" onclick="manualRefreshFromCloud()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-teal-900 font-semibold text-xs sm:text-sm shadow-sm hover:bg-teal-50 transition">
               <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-              <span>ซิงค์ข้อมูลขึ้น Google ตอนนี้</span>
+              <span>ดึงข้อมูลล่าสุดจาก Sheet</span>
             </button>
             <button type="button" onclick="switchTab('discipline')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-900/40 text-white border border-white/25 font-semibold text-xs sm:text-sm hover:bg-teal-900/60 transition">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i>
@@ -1059,7 +1059,7 @@
           </div>
         </div>
         <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-          <input type="checkbox" id="gasAutoSyncCheck" class="rounded text-teal-700" />
+          <input type="checkbox" id="gasAutoSyncCheck" checked class="rounded text-teal-700" />
           <span>ซิงค์อัตโนมัติทุกครั้งที่มีการเพิ่ม/แก้ไขข้อมูลหรือแนบรูปภาพ</span>
         </label>
       </div>
@@ -2309,6 +2309,8 @@
             state = Object.assign(createDefaultState(), parsed);
             state.profile = Object.assign(createDefaultState().profile, parsed.profile || {});
             state.googleConfig = Object.assign(createDefaultState().googleConfig, parsed.googleConfig || {});
+            if (parsed.googleConfig && parsed.googleConfig.autoSync === undefined) { state.googleConfig.autoSync = true; }
+            if (state.googleConfig.webAppUrl) { state.googleConfig.autoSync = true; }
           }
         }
       } catch (e) {}
@@ -2318,13 +2320,26 @@
       }
     }
 
+    var isSyncingToGoogle = false;
+    var hasPendingGoogleSync = false;
+    var lastSyncStateUi = 'idle'; // 'idle' | 'syncing' | 'ok' | 'error'
+    var lastSyncTimeLabel = '';
+
     function persistState(triggerAutoSync) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
-      if (triggerAutoSync && state.googleConfig && state.googleConfig.autoSync && state.googleConfig.webAppUrl) {
-        syncNowToGoogle(true);
+      if (triggerAutoSync && state.googleConfig && state.googleConfig.webAppUrl && state.googleConfig.autoSync !== false) {
+        queueInstantGoogleSync();
       }
+    }
+
+    function queueInstantGoogleSync() {
+      if (isSyncingToGoogle) {
+        hasPendingGoogleSync = true;
+        return;
+      }
+      syncNowToGoogle(true);
     }
 
     function showToast(msg) {
@@ -4011,13 +4026,23 @@
       var badge = document.getElementById('syncStatusBadge');
       if (!badge) return;
       var hasUrl = Boolean(state.googleConfig && state.googleConfig.webAppUrl && state.googleConfig.secretKey);
-      if (hasUrl) {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> เชื่อมต่อ Google แล้ว (ล็อกรหัสลับ)';
-      } else {
+      if (!hasUrl) {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> บันทึกในเครื่อง (พร้อมต่อ Google)';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> ยังไม่ได้ผูก Google (กดเชื่อมต่อมุมขวาบน)';
+        return;
       }
+      if (lastSyncStateUi === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-800 border border-blue-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span> กำลังซิงค์ลง Google Sheet...';
+        return;
+      }
+      if (lastSyncStateUi === 'error') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-600"></span> ซิงค์ไม่สำเร็จ (ตรวจสอบรหัสลับ)';
+        return;
+      }
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ซิงค์อัตโนมัติเปิดอยู่' + (lastSyncTimeLabel ? ' (' + lastSyncTimeLabel + ')' : '');
     }
 
     function openGoogleModal() {
@@ -4026,7 +4051,7 @@
       document.getElementById('gasSecretKeyInput').value = cfg.secretKey || '';
       document.getElementById('gasSheetIdInput').value = cfg.spreadsheetId || '';
       document.getElementById('gasDriveFolderInput').value = cfg.driveFolderId || '';
-      document.getElementById('gasAutoSyncCheck').checked = Boolean(cfg.autoSync);
+      document.getElementById('gasAutoSyncCheck').checked = cfg.autoSync !== false;
       document.getElementById('googleModal').classList.remove('hidden');
     }
 
@@ -4049,70 +4074,175 @@
       }
     }
 
-    async function syncNowToGoogle(silent) {
+    async function manualRefreshFromCloud() {
       var url = (state.googleConfig && state.googleConfig.webAppUrl || '').trim();
       if (!url || url.indexOf('https://script.google.com/') !== 0) {
-        if (!silent) {
+        openGoogleModal();
+        showToast('กรุณาวาง Web App URL และรหัสลับ (Secret Key) ครั้งแรกก่อนใช้งานซิงค์อัตโนมัติ');
+        return;
+      }
+      showToast('กำลังดึงข้อมูลล่าสุดจาก Google Sheet...');
+      await silentStartupPull(true);
+    }
+
+    async function uploadPendingImagesToDrive(url, secretKey, driveFolderId) {
+      var changed = false;
+      var statusMap = state.paymentStatuses || {};
+      var sKeys = Object.keys(statusMap);
+      for (var i = 0; i < sKeys.length; i++) {
+        var st = statusMap[sKeys[i]];
+        if (st && st.slipData && st.slipData.indexOf('data:image') === 0 && !st.slipDriveUrl) {
+          try {
+            var r1 = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'uploadImage',
+                secretKey: secretKey,
+                base64Data: st.slipData,
+                fileName: st.slipFileName || ('slip_' + sKeys[i] + '.jpg'),
+                folderType: 'Slips',
+                customFolderId: driveFolderId
+              })
+            });
+            var j1 = await r1.json();
+            if (j1 && j1.ok && j1.fileUrl) {
+              st.slipDriveUrl = j1.fileUrl;
+              changed = true;
+            }
+          } catch (e) {}
+        }
+      }
+      var txs = state.transactions || [];
+      for (var j = 0; j < txs.length; j++) {
+        var tx = txs[j];
+        if (tx && tx.receiptData && tx.receiptData.indexOf('data:image') === 0 && !tx.receiptDriveUrl) {
+          try {
+            var r2 = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'uploadImage',
+                secretKey: secretKey,
+                base64Data: tx.receiptData,
+                fileName: tx.receiptFileName || ('receipt_' + tx.id + '.jpg'),
+                folderType: 'Receipts',
+                customFolderId: driveFolderId
+              })
+            });
+            var j2 = await r2.json();
+            if (j2 && j2.ok && j2.fileUrl) {
+              tx.receiptDriveUrl = j2.fileUrl;
+              changed = true;
+            }
+          } catch (e) {}
+        }
+      }
+      if (changed) persistState(false);
+    }
+
+    async function syncNowToGoogle(isAutoTriggered) {
+      var url = (state.googleConfig && state.googleConfig.webAppUrl || '').trim();
+      if (!url || url.indexOf('https://script.google.com/') !== 0) {
+        if (!isAutoTriggered) {
           openGoogleModal();
-          showToast('กรุณาติดตั้งโค้ด Code.gs และวางลิงก์ Google Apps Script Web App URL ก่อนซิงค์');
+          showToast('กรุณาวางลิงก์ Google Apps Script Web App URL และรหัสลับก่อนซิงค์');
         }
         return;
       }
-      if (!silent) showToast('กำลังส่งข้อมูลและรูปภาพขึ้น Google Sheets, Drive และ Calendar...');
+      if (isSyncingToGoogle) {
+        hasPendingGoogleSync = true;
+        return;
+      }
+      isSyncingToGoogle = true;
+      lastSyncStateUi = 'syncing';
+      updateSyncBadge();
+      if (!isAutoTriggered) {
+        showToast('กำลังซิงค์ข้อมูลขึ้น Google Sheets, Drive และ Calendar...');
+      }
 
-      // Prepare meal plan rows for current active month
-      var rMap = getAllRecipesMap();
-      var nut = calculateNutritionMetrics();
-      var planRows = (ensureMealPlanForYm(selectedMealYm) || []).map(function(d) {
-        var b = rMap[d.breakfastId] || BUILTIN_RECIPES[0];
-        var l = rMap[d.lunchId] || BUILTIN_RECIPES[1];
-        var dn = rMap[d.dinnerId] || BUILTIN_RECIPES[2];
-        var sn = rMap[d.snackId] || BUILTIN_RECIPES[24];
-        return {
-          ym: selectedMealYm,
-          dayNo: d.day,
-          breakfastId: b.name,
-          lunchId: l.name,
-          dinnerId: dn.name,
-          snackId: sn.name,
-          totalKcal: Math.round((b.kcal + l.kcal + dn.kcal + sn.kcal) * nut.scale),
-          totalProtein: Math.round((b.protein + l.protein + dn.protein + sn.protein) * nut.scale)
-        };
-      });
-
-      var payload = {
-        paymentRules: state.paymentRules,
-        paymentStatuses: state.paymentStatuses,
-        transactions: state.transactions,
-        maintenance: computeMaintenanceEnriched(),
-        disciplineRules: state.disciplineRules,
-        disciplineLogs: state.disciplineLogs,
-        mealPlanRows: planRows,
-        customRecipes: state.customRecipes
-      };
+      var secretKey = (state.googleConfig && state.googleConfig.secretKey) || '';
+      var sheetId = (state.googleConfig && state.googleConfig.spreadsheetId) || '';
+      var folderId = (state.googleConfig && state.googleConfig.driveFolderId) || '';
 
       try {
+        await uploadPendingImagesToDrive(url, secretKey, folderId);
+
+        var rMap = getAllRecipesMap();
+        var nut = calculateNutritionMetrics();
+        var planRows = (ensureMealPlanForYm(selectedMealYm) || []).map(function(d) {
+          var b = rMap[d.breakfastId] || BUILTIN_RECIPES[0];
+          var l = rMap[d.lunchId] || BUILTIN_RECIPES[1];
+          var dn = rMap[d.dinnerId] || BUILTIN_RECIPES[2];
+          var sn = rMap[d.snackId] || BUILTIN_RECIPES[24];
+          return {
+            ym: selectedMealYm,
+            dayNo: d.day,
+            breakfastId: b.name,
+            lunchId: l.name,
+            dinnerId: dn.name,
+            snackId: sn.name,
+            totalKcal: Math.round((b.kcal + l.kcal + dn.kcal + sn.kcal) * nut.scale),
+            totalProtein: Math.round((b.protein + l.protein + dn.protein + sn.protein) * nut.scale)
+          };
+        });
+
+        // Strip bulky base64 strings from syncAll since Drive URLs are already uploaded & saved
+        var slimStatuses = {};
+        Object.keys(state.paymentStatuses || {}).forEach(function(k) {
+          var s = state.paymentStatuses[k];
+          slimStatuses[k] = Object.assign({}, s, { slipData: s.slipDriveUrl ? '' : (s.slipData || '') });
+        });
+        var slimTxs = (state.transactions || []).map(function(t) {
+          return Object.assign({}, t, { receiptData: t.receiptDriveUrl ? '' : (t.receiptData || '') });
+        });
+
+        var payload = {
+          paymentRules: state.paymentRules,
+          paymentStatuses: slimStatuses,
+          transactions: slimTxs,
+          maintenance: computeMaintenanceEnriched(),
+          disciplineRules: state.disciplineRules,
+          disciplineLogs: state.disciplineLogs,
+          mealPlanRows: planRows,
+          customRecipes: state.customRecipes
+        };
+
         var res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'syncAll',
-            secretKey: (state.googleConfig && state.googleConfig.secretKey) || '',
-            spreadsheetId: state.googleConfig.spreadsheetId || '',
-            driveFolderId: state.googleConfig.driveFolderId || '',
+            secretKey: secretKey,
+            spreadsheetId: sheetId,
+            driveFolderId: folderId,
             payload: payload
           })
         });
         var json = await res.json();
         if (json && json.ok) {
-          state.googleConfig.lastSyncAt = new Date().toISOString();
+          var nowDt = new Date();
+          lastSyncTimeLabel = pad2(nowDt.getHours()) + ':' + pad2(nowDt.getMinutes()) + ':' + pad2(nowDt.getSeconds());
+          lastSyncStateUi = 'ok';
+          state.googleConfig.lastSyncAt = nowDt.toISOString();
           persistState(false);
-          if (!silent) showToast('ซิงค์ข้อมูลเข้า Google Sheets, Drive และ Calendar สำเร็จครบถ้วน!');
+          updateSyncBadge();
+          showToast('บันทึกและซิงค์ลง Google Sheet อัตโนมัติเรียบร้อย ✓');
         } else {
-          if (!silent) showToast('ซิงค์ไม่สำเร็จ: ' + ((json && json.error) || 'ตรวจสอบสิทธิ์ Apps Script'));
+          lastSyncStateUi = 'error';
+          updateSyncBadge();
+          showToast('ซิงค์เข้า Google Sheet ไม่สำเร็จ: ' + ((json && json.error) || 'ตรวจสอบรหัสลับ Secret Key'));
         }
       } catch (err) {
-        if (!silent) showToast('ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบลิงก์ Web App URL และการตั้งค่าสิทธิ์เป็น Anyone');
+        lastSyncStateUi = 'error';
+        updateSyncBadge();
+        showToast('ซิงค์ไม่สำเร็จ กรุณาตรวจสอบลิงก์ Web App URL หรืออินเทอร์เน็ต');
+      } finally {
+        isSyncingToGoogle = false;
+        if (hasPendingGoogleSync) {
+          hasPendingGoogleSync = false;
+          syncNowToGoogle(true);
+        }
       }
     }
 
@@ -4211,7 +4341,7 @@
         state.disciplineLogs = dlMap;
       }
     }
-    async function silentStartupPull() {
+    async function silentStartupPull(showFeedback) {
       var url = (state.googleConfig && state.googleConfig.webAppUrl || '').trim();
       if (!url || url.indexOf('https://script.google.com/') !== 0) return;
       try {
@@ -4227,8 +4357,14 @@
         var json = await res.json();
         if (json && json.ok && json.data) {
           applyCloudDataToState(json.data);
+          var nowDt = new Date();
+          lastSyncTimeLabel = pad2(nowDt.getHours()) + ':' + pad2(nowDt.getMinutes()) + ':' + pad2(nowDt.getSeconds());
+          lastSyncStateUi = 'ok';
           persistState(false);
           switchTab(activeTab);
+          if (showFeedback) showToast('ดึงข้อมูลล่าสุดจาก Google Sheet เรียบร้อย ✓');
+        } else if (showFeedback && json && json.error) {
+          showToast('ดึงข้อมูลไม่สำเร็จ: ' + json.error);
         }
       } catch (e) {}
     }
