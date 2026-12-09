@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Personal Life OS (HomeFlow Edition) — การเงิน บำรุงรักษา วินัย และแผนอาหาร 56 สูตร</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -429,19 +432,19 @@
           </div>
         </div>
 
-        <!-- Clean Day & Time-Slot Filter Bar (Dropdowns instead of 15 buttons!) -->
+        <!-- Clean 2-Dropdown Filter Bar (Zero exposed date-button clutter!) -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100 items-end">
-          <div class="sm:col-span-6">
-            <label for="disciplineDaySelect" class="block text-xs font-bold text-slate-600 mb-1">ฟิลเตอร์ดูวันอื่นๆ (เลือกจาก Dropdown)</label>
-            <select id="disciplineDaySelect" onchange="onDisciplineDaySelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+          <div class="sm:col-span-7">
+            <label for="disciplineDaySelect" class="block text-xs font-bold text-slate-600 mb-1">เลือกวันที่ต้องการดู (Dropdown)</label>
+            <select id="disciplineDaySelect" onchange="onDisciplineDaySelectChange()" class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
           </div>
-          <div class="sm:col-span-3">
-            <label for="disciplineDatePicker" class="block text-xs font-bold text-slate-600 mb-1">หรือระบุวันที่ในปฏิทิน</label>
-            <input type="date" id="disciplineDatePicker" onchange="onDisciplineDateChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-          </div>
-          <div class="sm:col-span-3">
-            <label for="disciplineSlotSelect" class="block text-xs font-bold text-slate-600 mb-1">กรองช่วงเวลา</label>
+          <div class="sm:col-span-5">
+            <label for="disciplineSlotSelect" class="block text-xs font-bold text-slate-600 mb-1">ช่วงเวลา</label>
             <select id="disciplineSlotSelect" onchange="onDisciplineSlotSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+          </div>
+          <div id="disciplineCustomDateWrap" class="hidden sm:col-span-12 pt-1">
+            <label for="disciplineDatePicker" class="block text-xs font-bold text-teal-800 mb-1">จิ้มเลือกวันที่จากปฏิทิน:</label>
+            <input type="date" id="disciplineDatePicker" onchange="onDisciplineDateChange()" class="w-full sm:w-64 px-3 py-2 rounded-xl border border-teal-400 bg-teal-50/40 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
           </div>
         </div>
       </div>
@@ -3715,10 +3718,26 @@
     function jumpDisciplineToday() { selectedDisciplineDate = TODAY_YMD; renderDisciplineView(); }
     function onDisciplineDateChange() {
       var v = document.getElementById('disciplineDatePicker').value;
-      if (v) { selectedDisciplineDate = v; renderDisciplineView(); }
+      if (v) {
+        selectedDisciplineDate = v;
+        var wrap = document.getElementById('disciplineCustomDateWrap');
+        if (wrap) wrap.classList.add('hidden');
+        renderDisciplineView();
+      }
     }
     function onDisciplineDaySelectChange() {
       var v = document.getElementById('disciplineDaySelect').value;
+      var wrap = document.getElementById('disciplineCustomDateWrap');
+      if (v === '__PICK_CALENDAR__') {
+        if (wrap) wrap.classList.remove('hidden');
+        var dp = document.getElementById('disciplineDatePicker');
+        if (dp) {
+          dp.focus();
+          if (dp.showPicker) { try { dp.showPicker(); } catch (e) {} }
+        }
+        return;
+      }
+      if (wrap) wrap.classList.add('hidden');
       if (v) { selectedDisciplineDate = v; renderDisciplineView(); }
     }
     function onDisciplineSlotSelectChange() {
@@ -3811,6 +3830,7 @@
           var lbl = prefix + 'วัน' + THAI_DOW[yDt.getDay()] + 'ที่ ' + formatThaiDate(ymd) + ' (' + cnt + ' ข้อ' + specialHint + ')';
           dOpts += '<option value="' + ymd + '"' + (ymd === selectedDisciplineDate ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
         });
+        dOpts += '<option value="__PICK_CALENDAR__">📅 เลือกวันที่อื่นจากปฏิทิน...</option>';
         daySel.innerHTML = dOpts;
       }
 
@@ -5324,12 +5344,31 @@
       reader.readAsText(file);
     }
 
+    var APP_BUILD_ID = 'b1796826159';
+
+    async function checkLatestBuildOnServer() {
+      try {
+        if (window.location.protocol.indexOf('http') !== 0) return;
+        var res = await fetch(window.location.pathname + '?_cb=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        var txt = await res.text();
+        var m = txt.match(/APP_BUILD_ID\s*=\s*'([^']+)'/);
+        if (m && m[1] && m[1] !== APP_BUILD_ID && m[1].indexOf('APP_BUILD_ID') === -1) {
+          var q = '?v=' + encodeURIComponent(m[1]);
+          if (window.location.search !== q) {
+            window.location.replace(window.location.pathname + q + (window.location.hash || ''));
+          }
+        }
+      } catch (e) {}
+    }
+
     window.addEventListener('DOMContentLoaded', function() {
       loadState();
       consumeHashSetupIfPresent();
       renderDashboard();
       if (window.lucide) window.lucide.createIcons();
       silentStartupPull(false);
+      checkLatestBuildOnServer();
     });
   </script>
 </body>
