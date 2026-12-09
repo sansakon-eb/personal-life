@@ -708,62 +708,72 @@
     </div>
   </div>
 
-  <!-- Modal 2: Add / Edit Transaction (1-Tap Quick Menu Buttons!) -->
+  <!-- Modal 2: Add / Edit Transaction (Clean Dropdowns + Item-by-Item Details!) -->
   <div id="txModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[92vh] overflow-y-auto space-y-3.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">บันทึกรายรับ - รายจ่าย (แตะปุ่มเมนูได้เลย)</h3>
+        <h3 class="text-base font-bold text-slate-900">บันทึกรายรับ - รายจ่าย</h3>
         <button type="button" onclick="closeModal('txModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <input type="hidden" id="txEditId" />
       <input type="hidden" id="txTypeInput" value="expense" />
-      <input type="hidden" id="txCategoryInput" value="การเดินทาง/น้ำมัน" />
+      <input type="hidden" id="txCategoryInput" value="ค่าไฟฟ้า" />
+      <input type="hidden" id="txItemNameInput" value="ค่าไฟฟ้า" />
 
       <div class="grid grid-cols-2 gap-2">
         <button type="button" id="txTypeBtn-expense" onclick="selectTxModalType('expense')" class="pill-active py-2 rounded-xl border text-xs sm:text-sm font-bold">➖ รายจ่าย</button>
         <button type="button" id="txTypeBtn-income" onclick="selectTxModalType('income')" class="py-2 rounded-xl border bg-slate-50 text-xs sm:text-sm font-bold">➕ รายรับ</button>
       </div>
 
-      <!-- 1-Tap Preset Item Menu Buttons (Zero scrolling/typing needed!) -->
-      <div>
-        <p class="text-xs font-bold text-teal-800 mb-1.5">แตะปุ่มเมนูรายการด่วน (เลือกหมวดให้อัตโนมัติ):</p>
-        <div id="txPresetMenuBtns" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
-      </div>
-
       <!-- Category Dropdown + Add New Category Inline -->
-      <div class="space-y-2">
+      <div class="space-y-1.5">
         <div class="flex items-center justify-between">
-          <label for="txCategorySelect" class="text-xs font-bold text-slate-700">เลือกหมวดหมู่ *</label>
+          <label for="txCategorySelect" class="text-xs font-bold text-slate-700">1. หมวดหมู่ *</label>
           <button type="button" onclick="toggleInlineNewCatBox()" class="text-xs font-bold text-teal-700 hover:text-teal-900">+ เพิ่มหมวดหมู่ใหม่</button>
         </div>
         <select id="txCategorySelect" onchange="onTxModalCategorySelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
         <div id="inlineNewCatBox" class="hidden p-2.5 rounded-xl bg-teal-50 border border-teal-200 flex items-center gap-2">
-          <input type="text" id="inlineNewCatInput" placeholder="พิมพ์ชื่อหมวดใหม่ เช่น ค่าน้ำ, ค่าไฟ, ค่าส่วนกลาง..." class="w-full px-3 py-1.5 rounded-lg border border-teal-300 text-xs sm:text-sm bg-white focus:outline-none" />
+          <input type="text" id="inlineNewCatInput" placeholder="พิมพ์ชื่อหมวดใหม่ เช่น ค่าส่วนกลาง..." class="w-full px-3 py-1.5 rounded-lg border border-teal-300 text-xs sm:text-sm bg-white focus:outline-none" />
           <button type="button" onclick="saveInlineNewCategory()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shrink-0">เพิ่มหมวด</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <div class="sm:col-span-2">
-          <label for="txItemNameInput" class="block text-xs font-bold text-slate-700 mb-1">ชื่อรายการสินค้า *</label>
-          <input type="text" id="txItemNameInput" placeholder="แตะปุ่มด้านบน หรือพิมพ์เอง..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      <!-- Standardized Item Name Dropdown + Add New Item Inline -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="txItemSelect" class="text-xs font-bold text-slate-700">2. ชื่อรายการ (เลือกจาก Dropdown เพื่อให้กรองดูง่าย) *</label>
+          <button type="button" onclick="toggleInlineNewItemBox()" class="text-xs font-bold text-teal-700 hover:text-teal-900">+ เพิ่มชื่อรายการใหม่</button>
         </div>
-        <div>
-          <label for="txAmountInput" class="block text-xs font-bold text-slate-700 mb-1">จำนวนเงิน (บาท) *</label>
-          <input type="text" id="txAmountInput" inputmode="none" autocomplete="off" oninput="sanitizeDecimalInput(this)" onfocus="openDialpad('txAmountInput', 'txAmountDialpad')" onclick="openDialpad('txAmountInput', 'txAmountDialpad')" placeholder="แตะเพื่อกดตัวเลข..." class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-teal-50/30 text-sm font-bold" />
+        <select id="txItemSelect" onchange="onTxItemSelectChange()" class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+        <div id="inlineNewItemBox" class="hidden p-2.5 rounded-xl bg-teal-50 border border-teal-200 flex items-center gap-2">
+          <input type="text" id="inlineNewItemInput" placeholder="พิมพ์เฉพาะชื่อสั้นๆ เช่น น้ำยาปรับผ้านุ่ม, ล้างแอร์..." class="w-full px-3 py-1.5 rounded-lg border border-teal-300 text-xs sm:text-sm bg-white focus:outline-none" />
+          <button type="button" onclick="saveInlineNewItem()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shrink-0">เพิ่มรายการ</button>
         </div>
       </div>
-      <div id="txAmountDialpad" class="hidden"></div>
 
+      <!-- Amount (with 3x4 Phone Keypad) & Date -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label for="txAmountInput" class="block text-xs font-bold text-slate-700 mb-1">3. จำนวนเงิน (บาท) *</label>
+          <input type="text" id="txAmountInput" inputmode="none" autocomplete="off" oninput="sanitizeDecimalInput(this)" onfocus="openDialpad('txAmountInput', 'txAmountDialpad')" onclick="openDialpad('txAmountInput', 'txAmountDialpad')" placeholder="แตะเพื่อกดตัวเลข..." class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-teal-50/30 text-sm font-bold" />
+        </div>
         <div>
           <label for="txDateInput" class="block text-xs font-bold text-slate-700 mb-1">วันที่</label>
           <input type="date" id="txDateInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
-        <div>
-          <label for="txNoteInput" class="block text-xs font-bold text-slate-700 mb-1">ร้านค้า / ช่องทางจ่าย / หมายเหตุ</label>
-          <input type="text" id="txNoteInput" placeholder="เช่น Makro, PromptPay, KTB" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div id="txAmountDialpad" class="hidden"></div>
+
+      <!-- Itemized Spec / Volume / Details (ข้อ 1, 2, 3...) -->
+      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-xs font-bold text-slate-800">รายละเอียดเพิ่มเติมเป็นข้อๆ (เช่น กี่ ml / จำนวน / รายการที่ซ่อม)</label>
+          <span class="text-[10px] text-slate-500 shrink-0">ไม่บังคับ · กด Enter ขึ้นข้อใหม่</span>
         </div>
+        <div id="txDetailRowsContainer" class="space-y-1.5"></div>
+        <button type="button" onclick="addTxDetailRow('', true)" class="w-full py-1.5 rounded-xl border border-dashed border-teal-300 bg-white hover:bg-teal-50 text-teal-800 text-xs font-bold transition">
+          + เพิ่มข้อรายละเอียด
+        </button>
       </div>
 
       <div>
@@ -782,41 +792,37 @@
     </div>
   </div>
 
-  <!-- Modal 3: Maintenance Item (With Quick Buttons!) -->
+  <!-- Modal 3: Maintenance Item (Clean Dropdown Selection!) -->
   <div id="maintModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[92vh] overflow-y-auto space-y-3.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">บันทึกรายการดูแลรักษา / ต่ออายุ</h3>
+        <h3 class="text-base font-bold text-slate-900">ตั้งค่ารายการดูแลรักษา / ต่ออายุ</h3>
         <button type="button" onclick="closeModal('maintModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <input type="hidden" id="maintEditId" />
       <input type="hidden" id="maintCatInput" value="รถยนต์" />
+      <input type="hidden" id="maintTitleInput" value="บำรุงรักษารถยนต์" />
 
-      <div>
-        <p class="text-xs font-bold text-teal-800 mb-1.5">แตะปุ่มรายการยอดฮิต:</p>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="pickMaintPreset('เช็กระยะรถยนต์รอบ 6 เดือน', 'รถยนต์', 6)" class="px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900">🚗 เช็กระยะรถยนต์</button>
-          <button type="button" onclick="pickMaintPreset('เช็กระยะมอเตอร์ไซค์ (นมค.+เฟืองท้าย)', 'รถมอเตอร์ไซค์', 4)" class="px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900">🛵 เช็กระยะมอไซค์</button>
-          <button type="button" onclick="pickMaintPreset('สลับยางและถ่วงล้อ 4 ล้อ', 'รถยนต์', 6)" class="px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900">🛞 สลับยางรถยนต์</button>
-          <button type="button" onclick="pickMaintPreset('ต่อภาษี + พ.ร.บ. รถยนต์', 'รถยนต์', 12)" class="px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900">📄 ต่อภาษีรถยนต์</button>
-          <button type="button" onclick="pickMaintPreset('ต่อใบขับขี่ (รอบ 5 ปี)', 'ใบขับขี่/เอกสาร', 60)" class="px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900">🪪 ต่อใบขับขี่</button>
-          <button type="button" onclick="pickMaintPreset('ล้างแอร์บ้าน', 'บ้าน/เครื่องใช้ไฟฟ้า', 6)" class="px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900">❄️ ล้างแอร์บ้าน</button>
-          <button type="button" onclick="pickMaintPreset('ซักโซฟา', 'เฟอร์นิเจอร์/ความสะอาด', 6)" class="px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900">🛋️ ซักโซฟา</button>
+      <!-- Standardized Maintenance Title Dropdown + Add Custom Title -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="maintTitleSelect" class="text-xs font-bold text-slate-700">เลือกชื่อรายการดูแล / ต่ออายุ *</label>
+          <button type="button" onclick="toggleInlineNewMaintTitleBox()" class="text-xs font-bold text-teal-700 hover:text-teal-900">+ เพิ่มชื่อรายการใหม่</button>
+        </div>
+        <select id="maintTitleSelect" onchange="onMaintTitleSelectChange()" class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+        <div id="inlineNewMaintTitleBox" class="hidden p-2.5 rounded-xl bg-teal-50 border border-teal-200 flex items-center gap-2">
+          <input type="text" id="inlineNewMaintTitleInput" placeholder="พิมพ์ชื่อรายการใหม่ เช่น ล้างเครื่องซักผ้า, ฉีดปลวก..." class="w-full px-3 py-1.5 rounded-lg border border-teal-300 text-xs sm:text-sm bg-white focus:outline-none" />
+          <button type="button" onclick="saveInlineNewMaintTitle()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shrink-0">เพิ่มรายการ</button>
         </div>
       </div>
 
-      <div>
-        <p class="text-xs font-bold text-slate-600 mb-1.5">กลุ่มสินทรัพย์:</p>
-        <div id="maintModalCatBtns" class="flex flex-wrap gap-1.5"></div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <div class="sm:col-span-2">
-          <label for="maintTitleInput" class="block text-xs font-bold text-slate-700 mb-1">ชื่อรายการ *</label>
-          <input type="text" id="maintTitleInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label for="maintCatSelect" class="block text-xs font-bold text-slate-700 mb-1">กลุ่มสินทรัพย์</label>
+          <select id="maintCatSelect" onchange="onMaintCatSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
         </div>
         <div>
-          <label for="maintCostInput" class="block text-xs font-bold text-slate-700 mb-1">ค่าใช้จ่าย (บาท)</label>
+          <label for="maintCostInput" class="block text-xs font-bold text-slate-700 mb-1">งบประมาณโดยประมาณ (บาท)</label>
           <input type="text" id="maintCostInput" inputmode="none" autocomplete="off" oninput="sanitizeDecimalInput(this)" onfocus="openDialpad('maintCostInput', 'maintCostDialpad')" onclick="openDialpad('maintCostInput', 'maintCostDialpad')" placeholder="แตะเพื่อกดตัวเลข..." class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-teal-50/30 text-sm font-bold" />
         </div>
       </div>
@@ -1369,19 +1375,65 @@
       { name: 'เงินเดือนประจำ', type: 'income' },
       { name: 'รายรับเสริม', type: 'income' }
     ];
-    var TX_QUICK_PRESETS = [
-      { label: '⚡ ค่าไฟฟ้า', item: 'ค่าไฟฟ้าประจำเดือน', cat: 'ค่าไฟฟ้า', type: 'expense' },
-      { label: '💧 ค่าน้ำประปา', item: 'ค่าน้ำประปาประจำเดือน', cat: 'ค่าน้ำประปา', type: 'expense' },
-      { label: '⛽ เติมน้ำมันรถยนต์', item: 'เติมน้ำมัน', cat: 'การเดินทาง/น้ำมัน', type: 'expense' },
-      { label: '🛵 เติมน้ำมันมอไซค์', item: 'เติมน้ำมันมอเตอร์ไซค์', cat: 'การเดินทาง/น้ำมัน', type: 'expense' },
-      { label: '🥬 ผักสดตลาดนัด', item: 'ผักสดตลาดนัด (รอบ 2-3 วัน)', cat: 'ผักสดตลาดนัด', type: 'expense' },
-      { label: '🥩 ซื้อของสด Makro', item: 'ซื้อของสดรายเดือน Makro', cat: 'ซื้อของกินเข้าบ้าน', type: 'expense' },
-      { label: '🧴 ของใช้ภายในบ้าน', item: 'น้ำยาซักผ้า/ของใช้ในบ้าน', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
-      { label: '🪥 ของใช้ส่วนตัว', item: 'ยาสีฟัน/แชมพู/สบู่', cat: 'สุขภาพ/ของใช้ส่วนตัว', type: 'expense' },
-      { label: '🔧 เซอร์วิสรถ/มอไซค์', item: 'เช็กระยะ/ซ่อมบำรุงรถ', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
-      { label: '🌐 ค่าเน็ต/โทรศัพท์', item: 'ค่าอินเทอร์เน็ต/มือถือ', cat: 'สาธารณูปโภค/อินเทอร์เน็ต', type: 'expense' },
-      { label: '💰 เงินเดือนประจำ', item: 'เงินเดือนประจำ', cat: 'เงินเดือนประจำ', type: 'income' },
-      { label: '💵 รายรับเสริม', item: 'รายรับเสริมพิเศษ', cat: 'รายรับเสริม', type: 'income' }
+    var DEFAULT_LEDGER_ITEMS = [
+      { name: 'ค่าไฟฟ้า', cat: 'ค่าไฟฟ้า', type: 'expense' },
+      { name: 'ค่าน้ำประปา', cat: 'ค่าน้ำประปา', type: 'expense' },
+      { name: 'ค่าอินเทอร์เน็ตบ้าน', cat: 'สาธารณูปโภค/อินเทอร์เน็ต', type: 'expense' },
+      { name: 'ค่าบริการมือถือ', cat: 'สาธารณูปโภค/อินเทอร์เน็ต', type: 'expense' },
+      { name: 'ค่าส่วนกลาง', cat: 'สาธารณูปโภค/อินเทอร์เน็ต', type: 'expense' },
+      { name: 'เติมน้ำมันรถยนต์', cat: 'การเดินทาง/น้ำมัน', type: 'expense' },
+      { name: 'เติมน้ำมันมอเตอร์ไซค์', cat: 'การเดินทาง/น้ำมัน', type: 'expense' },
+      { name: 'ค่าทางด่วน / ที่จอดรถ', cat: 'การเดินทาง/น้ำมัน', type: 'expense' },
+      { name: 'ค่าเดินทางสาธารณะ', cat: 'การเดินทาง/น้ำมัน', type: 'expense' },
+      { name: 'บำรุงรักษารถยนต์', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
+      { name: 'บำรุงรักษามอเตอร์ไซค์', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
+      { name: 'สลับยาง / ถ่วงล้อรถยนต์', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
+      { name: 'ต่อภาษี / พ.ร.บ. รถยนต์', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
+      { name: 'ต่อภาษี / พ.ร.บ. มอเตอร์ไซค์', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
+      { name: 'ประกันภัยรถยนต์', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
+      { name: 'ต่อใบขับขี่รถยนต์', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
+      { name: 'ต่อใบขับขี่มอเตอร์ไซค์', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
+      { name: 'ล้างรถ', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
+      { name: 'ผักสดตลาดนัด', cat: 'ผักสดตลาดนัด', type: 'expense' },
+      { name: 'ผลไม้', cat: 'ผักสดตลาดนัด', type: 'expense' },
+      { name: 'ซื้อของสดเข้าบ้าน', cat: 'ซื้อของกินเข้าบ้าน', type: 'expense' },
+      { name: 'เนื้อสัตว์ / ไข่ไก่', cat: 'ซื้อของกินเข้าบ้าน', type: 'expense' },
+      { name: 'ข้าวสาร / เครื่องปรุง', cat: 'ซื้อของกินเข้าบ้าน', type: 'expense' },
+      { name: 'น้ำดื่ม / เครื่องดื่ม', cat: 'ซื้อของกินเข้าบ้าน', type: 'expense' },
+      { name: 'อาหารทานนอกบ้าน / เดลิเวอรี', cat: 'ซื้อของกินเข้าบ้าน', type: 'expense' },
+      { name: 'น้ำยาปรับผ้านุ่ม', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { name: 'น้ำยาซักผ้า', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { name: 'น้ำยาล้างจาน', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { name: 'น้ำยาล้างห้องน้ำ / ถูพื้น', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { name: 'ถุงขยะ', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { name: 'กระดาษทิชชู่', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { name: 'ล้างแอร์บ้าน', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { name: 'ซักโซฟา', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { name: 'ของใช้ในบ้านอื่นๆ', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { name: 'ยาสีฟัน', cat: 'สุขภาพ/ของใช้ส่วนตัว', type: 'expense' },
+      { name: 'ยาสระผม / ครีมนวดผม', cat: 'สุขภาพ/ของใช้ส่วนตัว', type: 'expense' },
+      { name: 'สบู่ / ครีมอาบน้ำ', cat: 'สุขภาพ/ของใช้ส่วนตัว', type: 'expense' },
+      { name: 'โฟมล้างหน้า / สกินแคร์', cat: 'สุขภาพ/ของใช้ส่วนตัว', type: 'expense' },
+      { name: 'ยา / วิตามิน / อาหารเสริม', cat: 'สุขภาพ/ของใช้ส่วนตัว', type: 'expense' },
+      { name: 'ตัดผม', cat: 'สุขภาพ/ของใช้ส่วนตัว', type: 'expense' },
+      { name: 'รายจ่ายเบ็ดเตล็ด', cat: 'อื่นๆ', type: 'expense' },
+      { name: 'เงินเดือนประจำ', cat: 'เงินเดือนประจำ', type: 'income' },
+      { name: 'โบนัส', cat: 'เงินเดือนประจำ', type: 'income' },
+      { name: 'รายรับเสริม', cat: 'รายรับเสริม', type: 'income' }
+    ];
+
+    var DEFAULT_MAINT_TITLES = [
+      { title: 'บำรุงรักษารถยนต์', cat: 'รถยนต์', months: 6 },
+      { title: 'สลับยาง / ถ่วงล้อรถยนต์', cat: 'รถยนต์', months: 6 },
+      { title: 'ต่อภาษี / พ.ร.บ. รถยนต์', cat: 'รถยนต์', months: 12 },
+      { title: 'ประกันภัยรถยนต์', cat: 'รถยนต์', months: 12 },
+      { title: 'บำรุงรักษามอเตอร์ไซค์', cat: 'รถมอเตอร์ไซค์', months: 4 },
+      { title: 'ต่อภาษี / พ.ร.บ. มอเตอร์ไซค์', cat: 'รถมอเตอร์ไซค์', months: 12 },
+      { title: 'ต่อใบขับขี่รถยนต์', cat: 'ใบขับขี่/เอกสาร', months: 60 },
+      { title: 'ต่อใบขับขี่มอเตอร์ไซค์', cat: 'ใบขับขี่/เอกสาร', months: 60 },
+      { title: 'ล้างแอร์บ้าน', cat: 'บ้าน/เครื่องใช้ไฟฟ้า', months: 6 },
+      { title: 'ซักโซฟา', cat: 'เฟอร์นิเจอร์/ความสะอาด', months: 6 },
+      { title: 'รีไฟแนนซ์สินเชื่อบ้าน', cat: 'บ้าน/สินเชื่อ', months: 34 }
     ];
     var MAINT_CATEGORIES = ['รถยนต์', 'รถมอเตอร์ไซค์', 'ใบขับขี่/เอกสาร', 'บ้าน/สินเชื่อ', 'บ้าน/เครื่องใช้ไฟฟ้า', 'เฟอร์นิเจอร์/ความสะอาด'];
     var DISC_SLOTS = ['เช้า', 'กลางวัน-เย็น', 'ค่ำ/ก่อนนอน', 'งานบ้านตามรอบ'];
@@ -1498,12 +1550,12 @@
         paymentStatuses: {},
         transactions: [],
         maintenance: [
-          { id: 'CARE-01', title: 'เช็กระยะมอเตอร์ไซค์ (นมค.+เฟืองท้าย)', category: 'รถมอเตอร์ไซค์', lastDoneDate: '2026-12-09', intervalMonths: 4, nextDueDate: '2027-04-09', cost: 450, note: '[รอบวันที่ 2026-12-09 | 450 ฿]\n1. ซ่อมเบาะปิดไม่ได้\n2. ถ่ายน้ำมันเครื่อง\n3. ถ่ายน้ำมันเฟืองท้าย\n\nหมายเหตุประจำรายการ: ถ่ายน้ำมันเครื่อง + เฟืองท้าย', calendarEventId: '' },
-          { id: 'CARE-02', title: 'เช็กระยะรถยนต์รอบ 6 เดือน', category: 'รถยนต์', lastDoneDate: '2026-09-24', intervalMonths: 6, nextDueDate: '2027-03-24', cost: 3200, note: 'เช็กระยะตามรอบ 6 เดือน', calendarEventId: '' },
-          { id: 'CARE-03', title: 'สลับยางและถ่วงล้อ 4 ล้อ', category: 'รถยนต์', lastDoneDate: '2026-05-20', intervalMonths: 6, nextDueDate: '2026-11-20', cost: 500, note: 'สลับยางถ่วงล้อทุก 6 เดือน', calendarEventId: '' },
-          { id: 'CARE-07', title: 'ต่อใบขับขี่รถยนต์ส่วนบุคคล (รอบ 5 ปี)', category: 'ใบขับขี่/เอกสาร', lastDoneDate: '2022-05-15', intervalMonths: 60, nextDueDate: '2027-05-15', cost: 505, note: 'DLT e-Learning', calendarEventId: '' },
+          { id: 'CARE-01', title: 'บำรุงรักษามอเตอร์ไซค์', category: 'รถมอเตอร์ไซค์', lastDoneDate: '2026-12-09', intervalMonths: 4, nextDueDate: '2027-04-09', cost: 145, note: '[รอบวันที่ 2026-12-09 | 145 ฿]\n1. ถ่ายน้ำมันเครื่อง\n2. ถ่ายน้ำมันเฟืองท้าย\n3. ซ่อมเบาะปิดไม่ได้\n\nหมายเหตุประจำรายการ: ถ่ายน้ำมันเครื่อง + เฟืองท้าย', calendarEventId: '' },
+          { id: 'CARE-02', title: 'บำรุงรักษารถยนต์', category: 'รถยนต์', lastDoneDate: '2026-09-24', intervalMonths: 6, nextDueDate: '2027-03-24', cost: 3200, note: 'เช็กระยะตามรอบ 6 เดือน', calendarEventId: '' },
+          { id: 'CARE-05', title: 'ต่อภาษี / พ.ร.บ. มอเตอร์ไซค์', category: 'รถมอเตอร์ไซค์', lastDoneDate: '2026-01-01', intervalMonths: 12, nextDueDate: '2027-01-01', cost: 450, note: 'ต่อภาษีและ พ.ร.บ. ประจำปี', calendarEventId: '' },
+          { id: 'CARE-07', title: 'ต่อใบขับขี่รถยนต์', category: 'ใบขับขี่/เอกสาร', lastDoneDate: '2022-05-15', intervalMonths: 60, nextDueDate: '2027-05-15', cost: 505, note: 'DLT e-Learning', calendarEventId: '' },
           { id: 'CARE-10', title: 'ล้างแอร์บ้าน', category: 'บ้าน/เครื่องใช้ไฟฟ้า', lastDoneDate: '2026-07-08', intervalMonths: 6, nextDueDate: '2027-01-08', cost: 1200, note: 'ล้างใหญ่แอร์ในบ้าน', calendarEventId: '' },
-          { id: 'CARE-11', title: 'ซักโซฟา', category: 'เฟอร์นิเจอร์/ความสะอาด', lastDoneDate: '2026-08-08', intervalMonths: 6, nextDueDate: '2027-02-08', cost: 1500, note: 'ซักดูดไรฝุ่นโซฟา', calendarEventId: '' }
+          { id: 'CARE-11', title: 'ซักโซฟา', category: 'เฟอร์นิเจอร์/ความสะอาด', lastDoneDate: '2026-12-09', intervalMonths: 6, nextDueDate: '2027-06-09', cost: 1500, note: 'ซักดูดไรฝุ่นโซฟา', calendarEventId: '' }
         ],
         disciplineRules: [
           { id: 'HAB-01', title: 'ตื่นตรงเวลา + ดื่มน้ำเปล่า 1 แก้วใหญ่ทันที', category: 'เช้า', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: TODAY_YMD, specificDate: '' },
@@ -1520,6 +1572,8 @@
         ],
         disciplineLogs: {},
         customLedgerCategories: [],
+        customLedgerItems: [],
+        customMaintTitles: [],
         removedLedgerCategories: [],
         customRecipes: [],
         monthlyMealPlans: plansCopy,
@@ -1568,6 +1622,56 @@
     var lastSyncStateUi = 'idle';
     var lastSyncTimeLabel = '';
 
+    function normalizeLegacyRecordsInState() {
+      var LEGACY_TX_RULES = [
+        { test: /^ค่าไฟฟ้าประจำเดือน\s*(.+)$/i, clean: 'ค่าไฟฟ้า', prefix: 'ประจำเดือน ' },
+        { test: /^ค่าน้ำประปาประจำเดือน\s*(.*)$/i, clean: 'ค่าน้ำประปา', prefix: 'ประจำเดือน ' },
+        { test: /^น้ำยาปรับผ้านุ่ม\s+(.+)$/i, clean: 'น้ำยาปรับผ้านุ่ม', prefix: 'ขนาด ' },
+        { test: /^น้ำยาซักผ้า\s+(.+)$/i, clean: 'น้ำยาซักผ้า', prefix: 'ขนาด ' },
+        { test: /^น้ำยาล้างจาน\s+(.+)$/i, clean: 'น้ำยาล้างจาน', prefix: 'ขนาด ' },
+        { test: /^ยาสีฟัน\s+(.+)$/i, clean: 'ยาสีฟัน', prefix: 'ขนาด ' },
+        { test: /^ชุดยาสระผม\s*(.+)$/i, clean: 'ยาสระผม / ครีมนวดผม', prefix: 'ชุดยาสระผม ' },
+        { test: /^เซอร์วิสมอเตอร์ไซค์ชุดใหญ่\s*(.*)$/i, clean: 'บำรุงรักษามอเตอร์ไซค์', prefix: '' },
+        { test: /^ซื้อของสดและวัตถุดิบเข้าบ้าน\s*(.+)$/i, clean: 'ซื้อของสดเข้าบ้าน', prefix: '' },
+        { test: /^ถุงขยะใช้ในบ้าน$/i, clean: 'ถุงขยะ', prefix: '' },
+        { test: /^ผักสดตลาดนัดสำหรับ(.+)$/i, clean: 'ผักสดตลาดนัด', prefix: 'สำหรับ' },
+        { test: /^เงินเดือนประจำ\s*\(([^)]+)\)$/i, clean: 'เงินเดือนประจำ', prefix: 'งวด ' }
+      ];
+
+      (state.transactions || []).forEach(function(tx) {
+        var nm = String(tx.itemName || '').trim();
+        for (var i = 0; i < LEGACY_TX_RULES.length; i++) {
+          var r = LEGACY_TX_RULES[i];
+          var m = nm.match(r.test);
+          if (m) {
+            tx.itemName = r.clean;
+            var spec = m[1] ? (r.prefix + m[1].trim()) : '';
+            var existingPts = parseTxNoteItems(tx.note);
+            if (spec && !existingPts.some(function(p) { return p.indexOf(m[1].trim()) !== -1; })) {
+              existingPts.unshift(spec);
+            }
+            tx.note = serializeTxNoteItems(existingPts);
+            break;
+          }
+        }
+      });
+
+      var LEGACY_MAINT_MAP = {
+        'เช็กระยะมอเตอร์ไซค์ (นมค.+เฟืองท้าย)': 'บำรุงรักษามอเตอร์ไซค์',
+        'เช็กระยะรถยนต์รอบ 6 เดือน': 'บำรุงรักษารถยนต์',
+        'สลับยางและถ่วงล้อ 4 ล้อ': 'สลับยาง / ถ่วงล้อรถยนต์',
+        'ต่อภาษี + พ.ร.บ. และประกันภัยรถยนต์': 'ต่อภาษี / พ.ร.บ. รถยนต์',
+        'ต่อทะเบียน + พ.ร.บ. มอเตอร์ไซค์': 'ต่อภาษี / พ.ร.บ. มอเตอร์ไซค์',
+        'ต่อใบขับขี่รถยนต์ส่วนบุคคล (รอบ 5 ปี)': 'ต่อใบขับขี่รถยนต์',
+        'ต่อใบขับขี่รถมอเตอร์ไซค์ส่วนบุคคล (รอบ 5 ปี)': 'ต่อใบขับขี่มอเตอร์ไซค์',
+        'ติดต่อธนาคารรีไฟแนนซ์สินเชื่อบ้าน (ครบสัญญา 3 ปี)': 'รีไฟแนนซ์สินเชื่อบ้าน'
+      };
+      (state.maintenance || []).forEach(function(m) {
+        var t = String(m.title || '').trim();
+        if (LEGACY_MAINT_MAP[t]) m.title = LEGACY_MAINT_MAP[t];
+      });
+    }
+
     function loadState() {
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
@@ -1602,6 +1706,7 @@
           state.monthlyMealPlans[ym] = JSON.parse(JSON.stringify(HOMEFLOW_MEAL_PLANS[ym]));
         }
       });
+      normalizeLegacyRecordsInState();
       ensureMealPlanForYm(selectedMealYm);
     }
 
@@ -2296,17 +2401,17 @@
         catSel.innerHTML = buildCategoryOptionsHtml(true, selectedLedgerCat, catFilterMode);
       }
 
-      // Populate clean Item Dropdown (replaces exposed quick-item buttons!)
+      // Populate clean Standardized Item Dropdown (scoped to Type & Category!)
       var itemFreq = {};
-      if (selectedLedgerType !== 'income') {
-        itemFreq['ค่าไฟฟ้าประจำเดือน'] = 98;
-        itemFreq['ค่าน้ำประปาประจำเดือน'] = 97;
-        itemFreq['เติมน้ำมัน'] = 99;
-      }
+      DEFAULT_LEDGER_ITEMS.concat(state.customLedgerItems || []).forEach(function(it, idx) {
+        if (selectedLedgerType !== 'all' && it.type !== selectedLedgerType) return;
+        if (selectedLedgerCat !== 'all' && it.cat !== selectedLedgerCat) return;
+        itemFreq[it.name] = Math.max(itemFreq[it.name] || 0, 1);
+      });
       (state.transactions || []).forEach(function(tx) {
         if (selectedLedgerType !== 'all' && tx.type !== selectedLedgerType) return;
         if (selectedLedgerCat !== 'all' && tx.category !== selectedLedgerCat) return;
-        if (tx.itemName) itemFreq[tx.itemName] = (itemFreq[tx.itemName] || 0) + 1;
+        if (tx.itemName) itemFreq[tx.itemName] = (itemFreq[tx.itemName] || 0) + 10;
       });
       var itemNames = Object.keys(itemFreq).sort(function(a, b) { return itemFreq[b] - itemFreq[a]; });
       if (selectedLedgerItem !== 'all' && !itemFreq[selectedLedgerItem]) {
@@ -2405,17 +2510,27 @@
         var isInc = tx.type === 'income';
         var hasRec = Boolean(tx.receiptData || tx.receiptDriveUrl);
         var displayAmt = (isInc && hideIncomeAmounts) ? '+•••••• ฿' : ((isInc ? '+' : '-') + formatMoney(tx.amount) + ' ฿');
-        rowsHtml += '<div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2.5 hover:border-teal-400 transition">' +
-          '<div class="flex items-start gap-2.5 min-w-0">' +
-            '<span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ' + (isInc ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') + '">' + (isInc ? '+' : '-') + '</span>' +
-            '<div class="min-w-0">' +
+        var detailPoints = parseTxNoteItems(tx.note);
+        var detailsHtml = '';
+        if (detailPoints.length > 0 && !(isInc && hideIncomeAmounts)) {
+          detailsHtml = '<ul class="mt-1 space-y-0.5 text-[11px] text-slate-600">' +
+            detailPoints.map(function(pt, idx) {
+              return '<li class="flex items-start gap-1"><span class="font-bold text-teal-700 shrink-0">' + (idx + 1) + '.</span><span class="break-words">' + escapeHtml(pt) + '</span></li>';
+            }).join('') +
+          '</ul>';
+        }
+        rowsHtml += '<div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2.5 hover:border-teal-400 transition">' +
+          '<div class="flex items-start gap-2.5 min-w-0 flex-1">' +
+            '<span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ' + (isInc ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') + '">' + (isInc ? '+' : '-') + '</span>' +
+            '<div class="min-w-0 flex-1">' +
               '<button type="button" onclick="setLedgerItemQuickFilter(\'' + escapeHtml(tx.itemName) + '\')" class="font-bold text-xs sm:text-sm text-slate-900 hover:text-teal-700 text-left truncate block">' + escapeHtml(tx.itemName) + '</button>' +
-              '<p class="text-[11px] text-slate-500 truncate">' + formatThaiDate(tx.date) + ' · ' + escapeHtml(tx.category) + (tx.note ? ' · ' + escapeHtml(tx.note) : '') + '</p>' +
+              '<p class="text-[11px] text-slate-500">' + formatThaiDate(tx.date) + ' · ' + escapeHtml(tx.category) + '</p>' +
+              detailsHtml +
             '</div>' +
           '</div>' +
           '<div class="flex items-center gap-1.5 shrink-0">' +
             '<span class="font-bold text-xs sm:text-sm ' + (isInc ? 'text-emerald-700' : 'text-rose-700') + '">' + displayAmt + '</span>' +
-            (hasRec ? '<button type="button" onclick="viewTxReceipt(\'' + escapeHtml(tx.id) + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-100 text-teal-800">ใบเสร็จ</button>' : '') +
+            (hasRec ? '<button type="button" onclick="viewTxReceipt(\'' + escapeHtml(tx.id) + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-100 text-teal-800">สลิป/ใบเสร็จ</button>' : '') +
             '<button type="button" onclick="editTransaction(\'' + escapeHtml(tx.id) + '\')" class="p-1 text-slate-400 hover:text-slate-700">✎</button>' +
             '<button type="button" onclick="deleteTransaction(\'' + escapeHtml(tx.id) + '\')" class="p-1 text-slate-400 hover:text-rose-600">✕</button>' +
           '</div>' +
@@ -2438,30 +2553,194 @@
       });
     }
 
+    function parseTxNoteItems(rawNote) {
+      var text = String(rawNote || '').trim();
+      if (!text) return [];
+      var lines = text.split(/\r?\n/).map(function(s) {
+        return s.replace(/^(?:\d+[.)]|•|-)\s*/, '').trim();
+      }).filter(Boolean);
+      return lines;
+    }
+
+    function serializeTxNoteItems(itemsArr) {
+      var clean = (itemsArr || []).map(function(s) { return String(s || '').trim(); }).filter(Boolean);
+      if (!clean.length) return '';
+      return clean.map(function(s, idx) { return (idx + 1) + '. ' + s; }).join('\n');
+    }
+
+    function getAllLedgerItemsCatalog() {
+      var seen = {};
+      var out = [];
+      function addIt(name, cat, type) {
+        var n = String(name || '').trim();
+        if (!n || seen[n]) return;
+        seen[n] = true;
+        out.push({ name: n, cat: cat || 'อื่นๆ', type: type === 'income' ? 'income' : 'expense' });
+      }
+      DEFAULT_LEDGER_ITEMS.forEach(function(it) { addIt(it.name, it.cat, it.type); });
+      (state.customLedgerItems || []).forEach(function(it) { addIt(it.name, it.cat, it.type); });
+      (state.transactions || []).forEach(function(tx) {
+        if (tx.itemName) addIt(tx.itemName, tx.category || 'อื่นๆ', tx.type);
+      });
+      return out;
+    }
+
+    function registerNewLedgerItem(name, cat, type) {
+      var clean = String(name || '').trim();
+      if (!clean) return false;
+      state.customLedgerItems = state.customLedgerItems || [];
+      var exists = getAllLedgerItemsCatalog().some(function(it) { return it.name === clean; });
+      if (!exists) {
+        state.customLedgerItems.push({ name: clean, cat: cat || 'อื่นๆ', type: type === 'income' ? 'income' : 'expense' });
+        persistState(false);
+      }
+      return true;
+    }
+
+    var txDetailDraftRows = [''];
+
+    function syncTxDetailDomToDraft() {
+      var inputs = document.querySelectorAll('#txDetailRowsContainer .tx-detail-row-input');
+      if (inputs && inputs.length) {
+        txDetailDraftRows = Array.prototype.map.call(inputs, function(el) { return el.value; });
+      }
+    }
+
+    function renderTxDetailRows(focusIdx) {
+      var container = document.getElementById('txDetailRowsContainer');
+      if (!container) return;
+      if (!txDetailDraftRows.length) txDetailDraftRows = [''];
+      var html = '';
+      txDetailDraftRows.forEach(function(val, idx) {
+        html += '<div class="flex items-center gap-2">' +
+          '<span class="w-5 h-5 rounded-full bg-teal-700 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">' + (idx + 1) + '</span>' +
+          '<input type="text" value="' + escapeHtml(val) + '" onkeydown="handleTxDetailRowKey(event, ' + idx + ')" onpaste="handleTxDetailRowPaste(event, ' + idx + ')" placeholder="ข้อ ' + (idx + 1) + ' เช่น 1,200 ml (12 ถุง) หรือรายการที่ทำ..." class="tx-detail-row-input w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600" />' +
+          (txDetailDraftRows.length > 1
+            ? '<button type="button" tabindex="-1" onclick="removeTxDetailRow(' + idx + ')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 text-xs font-bold shrink-0">✕</button>'
+            : '') +
+        '</div>';
+      });
+      container.innerHTML = html;
+      if (typeof focusIdx === 'number' && focusIdx >= 0) {
+        var allInps = container.querySelectorAll('.tx-detail-row-input');
+        if (allInps[focusIdx]) allInps[focusIdx].focus();
+      }
+    }
+
+    function addTxDetailRow(prefill, shouldFocus) {
+      syncTxDetailDomToDraft();
+      txDetailDraftRows.push(prefill || '');
+      renderTxDetailRows(shouldFocus ? (txDetailDraftRows.length - 1) : -1);
+    }
+
+    function removeTxDetailRow(idx) {
+      syncTxDetailDomToDraft();
+      txDetailDraftRows.splice(idx, 1);
+      if (!txDetailDraftRows.length) txDetailDraftRows = [''];
+      renderTxDetailRows(-1);
+    }
+
+    function handleTxDetailRowKey(ev, idx) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        syncTxDetailDomToDraft();
+        if (idx < txDetailDraftRows.length - 1) {
+          renderTxDetailRows(idx + 1);
+        } else {
+          txDetailDraftRows.push('');
+          renderTxDetailRows(txDetailDraftRows.length - 1);
+        }
+      }
+    }
+
+    function handleTxDetailRowPaste(ev, idx) {
+      var clip = (ev.clipboardData || window.clipboardData);
+      if (!clip) return;
+      var pasted = clip.getData('text') || '';
+      if (pasted.indexOf('\n') !== -1) {
+        ev.preventDefault();
+        syncTxDetailDomToDraft();
+        var lines = pasted.split(/\r?\n/).map(function(s) { return s.replace(/^(?:\d+[.)]|•|-)\s*/, '').trim(); }).filter(Boolean);
+        if (!lines.length) return;
+        Array.prototype.splice.apply(txDetailDraftRows, [idx, 1].concat(lines));
+        renderTxDetailRows(idx + lines.length - 1);
+      }
+    }
+
     function renderTxModalButtons() {
       var curType = document.getElementById('txTypeInput').value;
       document.getElementById('txTypeBtn-expense').classList.toggle('pill-active', curType === 'expense');
       document.getElementById('txTypeBtn-income').classList.toggle('pill-active', curType === 'income');
 
-      var pHtml = '';
-      TX_QUICK_PRESETS.forEach(function(p, idx) {
-        if (p.type !== curType) return;
-        pHtml += '<button type="button" onclick="applyTxQuickPreset(' + idx + ')" class="p-2 rounded-xl border border-teal-200 bg-teal-50/60 hover:bg-teal-100 text-left text-xs font-bold text-teal-950 transition truncate">' + escapeHtml(p.label) + '</button>';
-      });
-      document.getElementById('txPresetMenuBtns').innerHTML = pHtml;
-
       var curCat = document.getElementById('txCategoryInput').value;
       registerNewLedgerCategory(curCat, curType);
-      var sel = document.getElementById('txCategorySelect');
-      if (sel) {
-        sel.innerHTML = buildCategoryOptionsHtml(false, curCat, curType === 'income' ? 'income_only' : 'expense_only');
-        sel.value = curCat;
+      var catSel = document.getElementById('txCategorySelect');
+      if (catSel) {
+        catSel.innerHTML = buildCategoryOptionsHtml(false, curCat, curType === 'income' ? 'income_only' : 'expense_only');
+        catSel.value = curCat;
+      }
+
+      var curItem = document.getElementById('txItemNameInput').value;
+      if (curItem) registerNewLedgerItem(curItem, curCat, curType);
+
+      var catalog = getAllLedgerItemsCatalog().filter(function(it) { return it.type === curType; });
+      var inCurCat = catalog.filter(function(it) { return it.cat === curCat; });
+      var otherCatsMap = {};
+      catalog.forEach(function(it) {
+        if (it.cat === curCat) return;
+        otherCatsMap[it.cat] = otherCatsMap[it.cat] || [];
+        otherCatsMap[it.cat].push(it);
+      });
+
+      if (!curItem || !catalog.some(function(it) { return it.name === curItem; })) {
+        curItem = (inCurCat[0] && inCurCat[0].name) || (catalog[0] && catalog[0].name) || '';
+        document.getElementById('txItemNameInput').value = curItem;
+      }
+
+      var itemSel = document.getElementById('txItemSelect');
+      if (itemSel) {
+        var iHtml = '';
+        if (inCurCat.length) {
+          iHtml += '<optgroup label="รายการในหมวด ' + escapeHtml(curCat) + '">';
+          inCurCat.forEach(function(it) {
+            iHtml += '<option value="' + escapeHtml(it.name) + '"' + (it.name === curItem ? ' selected' : '') + '>' + escapeHtml(it.name) + '</option>';
+          });
+          iHtml += '</optgroup>';
+        }
+        Object.keys(otherCatsMap).forEach(function(cName) {
+          iHtml += '<optgroup label="หมวด ' + escapeHtml(cName) + ' (สลับหมวดอัตโนมัติ)">';
+          otherCatsMap[cName].forEach(function(it) {
+            iHtml += '<option value="' + escapeHtml(it.name) + '"' + (it.name === curItem ? ' selected' : '') + '>' + escapeHtml(it.name) + '</option>';
+          });
+          iHtml += '</optgroup>';
+        });
+        itemSel.innerHTML = iHtml;
+        if (curItem) itemSel.value = curItem;
       }
     }
 
     function onTxModalCategorySelectChange() {
       var val = document.getElementById('txCategorySelect').value;
-      if (val) document.getElementById('txCategoryInput').value = val;
+      if (!val) return;
+      document.getElementById('txCategoryInput').value = val;
+      var curType = document.getElementById('txTypeInput').value;
+      var inCat = getAllLedgerItemsCatalog().filter(function(it) { return it.type === curType && it.cat === val; });
+      if (inCat.length) {
+        document.getElementById('txItemNameInput').value = inCat[0].name;
+      }
+      renderTxModalButtons();
+    }
+
+    function onTxItemSelectChange() {
+      var chosen = document.getElementById('txItemSelect').value;
+      if (!chosen) return;
+      document.getElementById('txItemNameInput').value = chosen;
+      var curType = document.getElementById('txTypeInput').value;
+      var match = getAllLedgerItemsCatalog().find(function(it) { return it.name === chosen && it.type === curType; });
+      if (match && match.cat) {
+        document.getElementById('txCategoryInput').value = match.cat;
+      }
+      renderTxModalButtons();
     }
 
     function toggleInlineNewCatBox() {
@@ -2488,10 +2767,40 @@
       showToast('เพิ่มและเลือกหมวดหมู่ "' + name + '" เรียบร้อย ✓');
     }
 
+    function toggleInlineNewItemBox() {
+      var box = document.getElementById('inlineNewItemBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('inlineNewItemInput').focus();
+      }
+    }
+
+    function saveInlineNewItem() {
+      var inp = document.getElementById('inlineNewItemInput');
+      var name = (inp.value || '').trim();
+      var curType = document.getElementById('txTypeInput').value;
+      var curCat = document.getElementById('txCategoryInput').value;
+      if (!registerNewLedgerItem(name, curCat, curType)) {
+        showToast('กรุณาพิมพ์ชื่อรายการใหม่');
+        return;
+      }
+      inp.value = '';
+      document.getElementById('inlineNewItemBox').classList.add('hidden');
+      document.getElementById('txItemNameInput').value = name;
+      renderTxModalButtons();
+      renderLedgerView();
+      showToast('เพิ่มชื่อรายการ "' + name + '" เข้า Dropdown เรียบร้อย ✓');
+    }
+
     function selectTxModalType(t) {
       document.getElementById('txTypeInput').value = t;
-      if (t === 'income') document.getElementById('txCategoryInput').value = 'เงินเดือนประจำ';
-      else if (document.getElementById('txCategoryInput').value === 'เงินเดือนประจำ') document.getElementById('txCategoryInput').value = 'ค่าไฟฟ้า';
+      if (t === 'income') {
+        document.getElementById('txCategoryInput').value = 'เงินเดือนประจำ';
+        document.getElementById('txItemNameInput').value = 'เงินเดือนประจำ';
+      } else {
+        document.getElementById('txCategoryInput').value = 'ค่าไฟฟ้า';
+        document.getElementById('txItemNameInput').value = 'ค่าไฟฟ้า';
+      }
       renderTxModalButtons();
     }
 
@@ -2500,29 +2809,26 @@
       renderTxModalButtons();
     }
 
-    function applyTxQuickPreset(idx) {
-      var p = TX_QUICK_PRESETS[idx];
-      if (!p) return;
-      document.getElementById('txTypeInput').value = p.type;
-      document.getElementById('txCategoryInput').value = p.cat;
-      document.getElementById('txItemNameInput').value = p.item;
-      renderTxModalButtons();
-      openDialpad('txAmountInput', 'txAmountDialpad');
-      document.getElementById('txAmountInput').focus();
-    }
-
     var pendingMaintExpenseLink = null;
 
     function openTxModal() {
       pendingMaintExpenseLink = null;
       document.getElementById('txEditId').value = '';
       document.getElementById('txTypeInput').value = 'expense';
-      document.getElementById('txCategoryInput').value = (selectedLedgerCat && selectedLedgerCat !== 'all') ? selectedLedgerCat : 'ค่าไฟฟ้า';
+      var startCat = (selectedLedgerCat && selectedLedgerCat !== 'all') ? selectedLedgerCat : 'ค่าไฟฟ้า';
+      document.getElementById('txCategoryInput').value = startCat;
+      var startItem = (selectedLedgerItem && selectedLedgerItem !== 'all') ? selectedLedgerItem : '';
+      if (!startItem) {
+        var firstInCat = getAllLedgerItemsCatalog().find(function(it) { return it.type === 'expense' && it.cat === startCat; });
+        startItem = firstInCat ? firstInCat.name : 'ค่าไฟฟ้า';
+      }
+      document.getElementById('txItemNameInput').value = startItem;
       document.getElementById('inlineNewCatBox').classList.add('hidden');
+      document.getElementById('inlineNewItemBox').classList.add('hidden');
       document.getElementById('txDateInput').value = TODAY_YMD;
-      document.getElementById('txItemNameInput').value = '';
       document.getElementById('txAmountInput').value = '';
-      document.getElementById('txNoteInput').value = '';
+      txDetailDraftRows = [''];
+      renderTxDetailRows(-1);
       document.getElementById('txReceiptInput').value = '';
       pendingTxReceiptBase64 = ''; pendingTxReceiptName = '';
       document.getElementById('txReceiptPreviewWrap').classList.add('hidden');
@@ -2561,7 +2867,11 @@
       document.getElementById('txDateInput').value = tx.date;
       document.getElementById('txItemNameInput').value = tx.itemName;
       document.getElementById('txAmountInput').value = tx.amount;
-      document.getElementById('txNoteInput').value = tx.note || '';
+      document.getElementById('inlineNewCatBox').classList.add('hidden');
+      document.getElementById('inlineNewItemBox').classList.add('hidden');
+      var pts = parseTxNoteItems(tx.note);
+      txDetailDraftRows = pts.length ? pts : [''];
+      renderTxDetailRows(-1);
       pendingTxReceiptBase64 = tx.receiptData || '';
       pendingTxReceiptName = tx.receiptFileName || '';
       document.getElementById('txReceiptPreviewWrap').classList.toggle('hidden', !pendingTxReceiptBase64);
@@ -2572,20 +2882,24 @@
     }
 
     function saveTransaction() {
-      var itemName = document.getElementById('txItemNameInput').value.trim();
+      syncTxDetailDomToDraft();
+      var itemName = (document.getElementById('txItemSelect').value || document.getElementById('txItemNameInput').value || '').trim();
       var amount = parseFloat(document.getElementById('txAmountInput').value);
       var date = document.getElementById('txDateInput').value || TODAY_YMD;
-      if (!itemName || isNaN(amount) || amount <= 0) { showToast('กรุณาแตะปุ่มเลือกรายการและใส่จำนวนเงิน'); return; }
+      if (!itemName || isNaN(amount) || amount <= 0) { showToast('กรุณาเลือกรายการและกดใส่จำนวนเงิน'); return; }
       var editId = document.getElementById('txEditId').value;
       var existing = editId ? state.transactions.find(function(x) { return x.id === editId; }) : null;
+      var curType = document.getElementById('txTypeInput').value;
+      var curCat = document.getElementById('txCategorySelect').value || document.getElementById('txCategoryInput').value;
+      registerNewLedgerItem(itemName, curCat, curType);
       var obj = {
         id: editId || ('TX-' + Date.now()),
         date: date,
-        type: document.getElementById('txTypeInput').value,
-        category: document.getElementById('txCategorySelect').value || document.getElementById('txCategoryInput').value,
+        type: curType,
+        category: curCat,
         itemName: itemName,
         amount: amount,
-        note: document.getElementById('txNoteInput').value.trim(),
+        note: serializeTxNoteItems(txDetailDraftRows),
         receiptData: pendingTxReceiptBase64,
         receiptFileName: pendingTxReceiptName,
         receiptDriveUrl: (existing && existing.receiptData === pendingTxReceiptBase64) ? (existing.receiptDriveUrl || '') : '',
@@ -2946,6 +3260,7 @@
       var topic = deriveLedgerTopicFromMaint(m);
       var cat = deriveLedgerCategoryFromMaint(m);
       registerNewLedgerCategory(cat, 'expense');
+      registerNewLedgerItem(topic, cat, 'expense');
 
       selectedLedgerType = 'expense';
       selectedLedgerCat = 'all';
@@ -2956,12 +3271,17 @@
       document.getElementById('txEditId').value = '';
       document.getElementById('txTypeInput').value = 'expense';
       document.getElementById('txCategoryInput').value = cat;
-      document.getElementById('inlineNewCatBox').classList.add('hidden');
-      document.getElementById('txDateInput').value = doneDate || TODAY_YMD;
       document.getElementById('txItemNameInput').value = topic;
+      document.getElementById('inlineNewCatBox').classList.add('hidden');
+      document.getElementById('inlineNewItemBox').classList.add('hidden');
+      document.getElementById('txDateInput').value = doneDate || TODAY_YMD;
       document.getElementById('txAmountInput').value = '';
-      var noteSummary = (shopVal ? (shopVal + ' · ') : '') + (items || []).join(', ');
-      document.getElementById('txNoteInput').value = noteSummary;
+
+      var detailList = (items || []).slice();
+      if (shopVal) detailList.push(shopVal);
+      txDetailDraftRows = detailList.length ? detailList : [''];
+      renderTxDetailRows(-1);
+
       document.getElementById('txReceiptInput').value = '';
       pendingTxReceiptBase64 = '';
       pendingTxReceiptName = '';
@@ -3080,20 +3400,107 @@
       }
     }
 
-    function renderMaintModalCatBtns() {
-      var cur = document.getElementById('maintCatInput').value;
-      var html = '';
-      MAINT_CATEGORIES.forEach(function(c) {
-        html += '<button type="button" onclick="selectMaintModalCat(\'' + escapeHtml(c) + '\')" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold ' +
-          (cur === c ? 'pill-active' : 'bg-slate-50 border-slate-200 text-slate-700') + '">' + escapeHtml(c) + '</button>';
+    function getAllMaintTitlesCatalog() {
+      var seen = {};
+      var out = [];
+      function addT(title, cat, months) {
+        var t = String(title || '').trim();
+        if (!t || seen[t]) return;
+        seen[t] = true;
+        out.push({ title: t, cat: cat || 'รถยนต์', months: Number(months) || 6 });
+      }
+      DEFAULT_MAINT_TITLES.forEach(function(it) { addT(it.title, it.cat, it.months); });
+      (state.customMaintTitles || []).forEach(function(it) { addT(it.title, it.cat, it.months); });
+      (state.maintenance || []).forEach(function(m) {
+        if (m.title) addT(m.title, m.category || 'รถยนต์', m.intervalMonths || 6);
       });
-      document.getElementById('maintModalCatBtns').innerHTML = html;
+      return out;
     }
 
-    function selectMaintModalCat(c) {
-      document.getElementById('maintCatInput').value = c;
-      renderMaintModalCatBtns();
+    function renderMaintModalDropdowns() {
+      var curCat = document.getElementById('maintCatInput').value || 'รถยนต์';
+      var curTitle = document.getElementById('maintTitleInput').value || 'บำรุงรักษารถยนต์';
+      var catSel = document.getElementById('maintCatSelect');
+      if (catSel) {
+        var cOpts = '';
+        MAINT_CATEGORIES.forEach(function(c) {
+          cOpts += '<option value="' + escapeHtml(c) + '"' + (c === curCat ? ' selected' : '') + '>' + escapeHtml(c) + '</option>';
+        });
+        catSel.innerHTML = cOpts;
+        catSel.value = curCat;
+      }
+
+      var catalog = getAllMaintTitlesCatalog();
+      if (!catalog.some(function(x) { return x.title === curTitle; })) {
+        catalog.unshift({ title: curTitle, cat: curCat, months: 6 });
+      }
+      var byCat = {};
+      catalog.forEach(function(it) {
+        byCat[it.cat] = byCat[it.cat] || [];
+        byCat[it.cat].push(it);
+      });
+
+      var titleSel = document.getElementById('maintTitleSelect');
+      if (titleSel) {
+        var tHtml = '';
+        Object.keys(byCat).forEach(function(gName) {
+          tHtml += '<optgroup label="' + escapeHtml(gName) + '">';
+          byCat[gName].forEach(function(it) {
+            tHtml += '<option value="' + escapeHtml(it.title) + '"' + (it.title === curTitle ? ' selected' : '') + '>' + escapeHtml(it.title) + '</option>';
+          });
+          tHtml += '</optgroup>';
+        });
+        titleSel.innerHTML = tHtml;
+        titleSel.value = curTitle;
+      }
     }
+
+    function onMaintTitleSelectChange() {
+      var chosen = document.getElementById('maintTitleSelect').value;
+      if (!chosen) return;
+      document.getElementById('maintTitleInput').value = chosen;
+      var found = getAllMaintTitlesCatalog().find(function(x) { return x.title === chosen; });
+      if (found) {
+        document.getElementById('maintCatInput').value = found.cat;
+        if (!document.getElementById('maintEditId').value && found.months) {
+          document.getElementById('maintIntervalInput').value = String(found.months);
+          recalcMaintModalNextDue();
+        }
+      }
+      renderMaintModalDropdowns();
+    }
+
+    function onMaintCatSelectChange() {
+      var c = document.getElementById('maintCatSelect').value;
+      if (c) document.getElementById('maintCatInput').value = c;
+    }
+
+    function toggleInlineNewMaintTitleBox() {
+      var box = document.getElementById('inlineNewMaintTitleBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('inlineNewMaintTitleInput').focus();
+      }
+    }
+
+    function saveInlineNewMaintTitle() {
+      var inp = document.getElementById('inlineNewMaintTitleInput');
+      var name = (inp.value || '').trim();
+      if (!name) { showToast('กรุณาพิมพ์ชื่อรายการใหม่'); return; }
+      var curCat = document.getElementById('maintCatInput').value || 'บ้าน/เครื่องใช้ไฟฟ้า';
+      var curMonths = parseInt(document.getElementById('maintIntervalInput').value, 10) || 6;
+      state.customMaintTitles = state.customMaintTitles || [];
+      if (!getAllMaintTitlesCatalog().some(function(x) { return x.title === name; })) {
+        state.customMaintTitles.push({ title: name, cat: curCat, months: curMonths });
+        persistState(false);
+      }
+      inp.value = '';
+      document.getElementById('inlineNewMaintTitleBox').classList.add('hidden');
+      document.getElementById('maintTitleInput').value = name;
+      renderMaintModalDropdowns();
+      showToast('เพิ่มชื่อรายการ "' + name + '" เข้า Dropdown เรียบร้อย ✓');
+    }
+
     function recalcMaintModalNextDue() {
       var lastD = document.getElementById('maintLastDateInput').value || TODAY_YMD;
       var months = Math.max(1, parseInt(document.getElementById('maintIntervalInput').value, 10) || 6);
@@ -3111,13 +3518,6 @@
       banner.innerHTML = '📅 กดบันทึกปุ๊บ จะลงนัดใน <strong>Google Calendar</strong> อัตโนมัติในวันที่ <strong>' + formatThaiDate(nextD) + '</strong> (' + dText + ') พร้อมตั้งเตือนล่วงหน้า 7 วัน และ 1 วัน';
     }
 
-    function pickMaintPreset(title, cat, months) {
-      document.getElementById('maintTitleInput').value = title;
-      document.getElementById('maintCatInput').value = cat;
-      document.getElementById('maintIntervalInput').value = String(months);
-      renderMaintModalCatBtns();
-      recalcMaintModalNextDue();
-    }
     function setMaintIntervalQuick(m) {
       document.getElementById('maintIntervalInput').value = String(m);
       recalcMaintModalNextDue();
@@ -3125,13 +3525,14 @@
 
     function openMaintModal() {
       document.getElementById('maintEditId').value = '';
-      document.getElementById('maintTitleInput').value = '';
+      document.getElementById('maintTitleInput').value = 'บำรุงรักษารถยนต์';
       document.getElementById('maintCatInput').value = 'รถยนต์';
+      document.getElementById('inlineNewMaintTitleBox').classList.add('hidden');
       document.getElementById('maintCostInput').value = '';
       document.getElementById('maintLastDateInput').value = TODAY_YMD;
       document.getElementById('maintIntervalInput').value = '6';
       document.getElementById('maintNoteInput').value = '';
-      renderMaintModalCatBtns();
+      renderMaintModalDropdowns();
       recalcMaintModalNextDue();
       closeAllDialpads();
       document.getElementById('maintModal').classList.remove('hidden');
@@ -3143,19 +3544,20 @@
       document.getElementById('maintEditId').value = m.id;
       document.getElementById('maintTitleInput').value = m.title;
       document.getElementById('maintCatInput').value = m.category || 'รถยนต์';
+      document.getElementById('inlineNewMaintTitleBox').classList.add('hidden');
       document.getElementById('maintCostInput').value = m.cost || '';
       document.getElementById('maintLastDateInput').value = m.lastDoneDate || TODAY_YMD;
       document.getElementById('maintIntervalInput').value = m.intervalMonths || 6;
       document.getElementById('maintNextDueInput').value = m.nextDueDate || addMonthsToYmd(m.lastDoneDate || TODAY_YMD, m.intervalMonths || 6);
       document.getElementById('maintNoteInput').value = parseMaintNote(m.note).baseNote || '';
-      renderMaintModalCatBtns();
+      renderMaintModalDropdowns();
       updateMaintCalendarPreviewLabel();
       closeAllDialpads();
       document.getElementById('maintModal').classList.remove('hidden');
     }
 
     function saveMaintenanceItem() {
-      var title = document.getElementById('maintTitleInput').value.trim();
+      var title = (document.getElementById('maintTitleSelect').value || document.getElementById('maintTitleInput').value || '').trim();
       var interval = parseInt(document.getElementById('maintIntervalInput').value, 10) || 6;
       var lastDate = document.getElementById('maintLastDateInput').value || TODAY_YMD;
       if (!title) { showToast('กรุณาระบุชื่อรายการ'); return; }
@@ -4423,6 +4825,7 @@
         });
         state.disciplineLogs = dlMap;
       }
+      normalizeLegacyRecordsInState();
       // Restore Meal_MonthlyPlan if encoded with R01..R56 IDs
       if (d.Meal_MonthlyPlan && d.Meal_MonthlyPlan.length) {
         var rMap = getAllRecipesMap();
