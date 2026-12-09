@@ -928,6 +928,7 @@
         <h3 class="text-base font-bold text-slate-900">เพิ่มรายการฝึกวินัย / งานบ้าน / กิจกรรมเสริม</h3>
         <button type="button" onclick="closeModal('disciplineRuleModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
+      <input type="hidden" id="discEditId" value="" />
       <input type="hidden" id="discCatInput" value="กลางวัน-เย็น" />
       <input type="hidden" id="discFreqInput" value="once" />
       <input type="hidden" id="discDowInput" value="2" />
@@ -956,9 +957,10 @@
 
       <div>
         <p class="text-xs font-bold text-slate-600 mb-1.5">ความถี่:</p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
           <button type="button" id="dfreq-once" onclick="selectDiscFreq('once')" class="pill-active py-2 px-2 rounded-xl border text-xs font-bold">เฉพาะวันนี้</button>
           <button type="button" id="dfreq-daily" onclick="selectDiscFreq('daily')" class="py-2 px-2 rounded-xl border bg-slate-50 text-xs font-bold">ทำทุกวัน</button>
+          <button type="button" id="dfreq-weekdays" onclick="selectDiscFreq('weekdays')" class="py-2 px-2 rounded-xl border bg-slate-50 text-xs font-bold">จันทร์-ศุกร์</button>
           <button type="button" id="dfreq-weekly" onclick="selectDiscFreq('weekly')" class="py-2 px-2 rounded-xl border bg-slate-50 text-xs font-bold">ประจำสัปดาห์</button>
           <button type="button" id="dfreq-biweekly" onclick="selectDiscFreq('biweekly')" class="py-2 px-2 rounded-xl border bg-slate-50 text-xs font-bold">ทุก 2 สัปดาห์</button>
         </div>
@@ -1558,17 +1560,19 @@
           { id: 'CARE-11', title: 'ซักโซฟา', category: 'เฟอร์นิเจอร์/ความสะอาด', lastDoneDate: '2026-12-09', intervalMonths: 6, nextDueDate: '2027-06-09', cost: 1500, note: 'ซักดูดไรฝุ่นโซฟา', calendarEventId: '' }
         ],
         disciplineRules: [
-          { id: 'HAB-01', title: 'ตื่นตรงเวลา + ดื่มน้ำเปล่า 1 แก้วใหญ่ทันที', category: 'เช้า', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: TODAY_YMD, specificDate: '' },
-          { id: 'HAB-02', title: 'ออกกำลังกาย / เดินเร็ว / ยืดเหยียด 30 นาที', category: 'กลางวัน-เย็น', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: TODAY_YMD, specificDate: '' },
-          { id: 'HAB-03', title: 'ทำอาหารกินเองตามตารางแทนการสั่งฟาสต์ฟู้ด', category: 'กลางวัน-เย็น', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: TODAY_YMD, specificDate: '' },
-          { id: 'HAB-04', title: 'จดรายจ่าย/แนบสลิปให้ครบภายในวัน ไม่ปล่อยค้าง', category: 'ค่ำ/ก่อนนอน', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: TODAY_YMD, specificDate: '' },
-          { id: 'HAB-05', title: 'อ่านหนังสือ / ฝึกทักษะใหม่วันละ 20 นาที', category: 'ค่ำ/ก่อนนอน', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: TODAY_YMD, specificDate: '' },
-          { id: 'HAB-06', title: 'วางมือถือและเข้านอนก่อน 23:30 น.', category: 'ค่ำ/ก่อนนอน', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: TODAY_YMD, specificDate: '' },
-          { id: 'DSC-01', title: 'กวาดบ้านและถูบ้าน', category: 'งานบ้านตามรอบ', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: TODAY_YMD, specificDate: '' },
-          { id: 'DSC-02', title: 'ซักผ้าและตากผ้า (ทุกวันอังคาร)', category: 'งานบ้านตามรอบ', freqType: 'weekly', dayOfWeek: 2, intervalWeeks: null, anchorDate: TODAY_YMD, specificDate: '' },
-          { id: 'DSC-03', title: 'เปลี่ยนผ้าปูที่นอนและปลอกหมอน (ทุกวันพุธ)', category: 'งานบ้านตามรอบ', freqType: 'weekly', dayOfWeek: 3, intervalWeeks: null, anchorDate: TODAY_YMD, specificDate: '' },
-          { id: 'DSC-04', title: 'ล้างห้องน้ำชั้นบน (ทุก 2 สัปดาห์)', category: 'งานบ้านตามรอบ', freqType: 'biweekly', dayOfWeek: null, intervalWeeks: 2, anchorDate: TODAY_YMD, specificDate: '' },
-          { id: 'DSC-05', title: 'ล้างห้องน้ำชั้นล่าง (ทุก 2 สัปดาห์)', category: 'งานบ้านตามรอบ', freqType: 'biweekly', dayOfWeek: null, intervalWeeks: 2, anchorDate: TODAY_YMD, specificDate: '' }
+          { id: 'HAB-01', title: 'ตื่นตรงเวลา + ดื่มน้ำเปล่า 1 แก้วใหญ่ทันที', category: 'เช้า', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'HAB-07', title: 'ทำงาน 08:30 – 17:30 น.', category: 'กลางวัน-เย็น', freqType: 'weekdays', dayOfWeek: null, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'HAB-08', title: '19:00 น. ถึงบ้าน', category: 'กลางวัน-เย็น', freqType: 'weekdays', dayOfWeek: null, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'HAB-02', title: 'ออกกำลังกาย / เดินเร็ว / ยืดเหยียด 30 นาที', category: 'กลางวัน-เย็น', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'HAB-03', title: 'ทำอาหารกินเองตามตารางแทนการสั่งฟาสต์ฟู้ด', category: 'กลางวัน-เย็น', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'HAB-04', title: 'จดรายจ่าย/แนบสลิปให้ครบภายในวัน ไม่ปล่อยค้าง', category: 'ค่ำ/ก่อนนอน', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'HAB-05', title: 'อ่านหนังสือ / ฝึกทักษะใหม่วันละ 20 นาที', category: 'ค่ำ/ก่อนนอน', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'HAB-06', title: 'วางมือถือและเข้านอนก่อน 23:30 น.', category: 'ค่ำ/ก่อนนอน', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'DSC-01', title: 'กวาดบ้านและถูบ้าน', category: 'งานบ้านตามรอบ', freqType: 'daily', dayOfWeek: null, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'DSC-02', title: 'ซักผ้าและตากผ้า (ทุกวันอังคาร)', category: 'งานบ้านตามรอบ', freqType: 'weekly', dayOfWeek: 2, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'DSC-04', title: 'ล้างห้องน้ำชั้นบน (ทุก 2 สัปดาห์ · วันพุธ)', category: 'งานบ้านตามรอบ', freqType: 'biweekly', dayOfWeek: 3, intervalWeeks: 2, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'DSC-05', title: 'ล้างห้องน้ำชั้นล่าง (ทุก 2 สัปดาห์ · วันพุธ)', category: 'งานบ้านตามรอบ', freqType: 'biweekly', dayOfWeek: 3, intervalWeeks: 2, anchorDate: '2026-12-09', specificDate: '' },
+          { id: 'DSC-03', title: 'เปลี่ยนผ้าปูที่นอนและปลอกหมอน (ทุกวันพฤหัสบดี)', category: 'งานบ้านตามรอบ', freqType: 'weekly', dayOfWeek: 4, intervalWeeks: null, anchorDate: '2026-12-09', specificDate: '' }
         ],
         disciplineLogs: {},
         customLedgerCategories: [],
@@ -3632,25 +3636,53 @@
     var THAI_DOW = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
     var THAI_DOW_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 
+    function alignAnchorToDow(anchorYmd, targetDow) {
+      var p = String(anchorYmd || '2026-12-09').split('-');
+      var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      if (isNaN(dt.getTime())) dt = new Date(2026, 11, 9);
+      if (targetDow === null || targetDow === undefined || targetDow === '' || isNaN(Number(targetDow))) {
+        return toLocalYmd(dt);
+      }
+      var want = Number(targetDow);
+      var diff = (want - dt.getDay() + 7) % 7;
+      dt.setDate(dt.getDate() + diff);
+      return toLocalYmd(dt);
+    }
+
     function doesDisciplineApplyOnDate(rule, ymd) {
       if (rule.freqType === 'daily') return true;
       if (rule.freqType === 'once') return rule.specificDate === ymd;
       var p = ymd.split('-');
       var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-      if (rule.freqType === 'weekly') return dt.getDay() === Number(rule.dayOfWeek);
+      var dow = dt.getDay();
+      if (rule.freqType === 'weekdays') return dow >= 1 && dow <= 5;
+      if (rule.freqType === 'weekends') return dow === 0 || dow === 6;
+      if (rule.freqType === 'weekly') return dow === Number(rule.dayOfWeek);
       if (rule.freqType === 'biweekly') {
-        var anchor = rule.anchorDate || TODAY_YMD;
-        var daysDiff = diffDaysYmd(anchor, ymd);
+        var hasDow = (rule.dayOfWeek !== null && rule.dayOfWeek !== undefined && rule.dayOfWeek !== '' && !isNaN(Number(rule.dayOfWeek)));
+        if (hasDow && dow !== Number(rule.dayOfWeek)) return false;
+        var alignedAnchor = alignAnchorToDow(rule.anchorDate || '2026-12-09', hasDow ? Number(rule.dayOfWeek) : null);
+        var daysDiff = diffDaysYmd(alignedAnchor, ymd);
         var period = (Number(rule.intervalWeeks) || 2) * 7;
-        return daysDiff >= 0 && (daysDiff % period === 0);
+        return (((daysDiff % period) + period) % period) === 0;
       }
       return false;
     }
 
     function describeRuleFrequency(rule) {
       if (rule.freqType === 'daily') return 'ทุกวัน';
+      if (rule.freqType === 'weekdays') return 'จันทร์–ศุกร์';
+      if (rule.freqType === 'weekends') return 'เสาร์–อาทิตย์';
       if (rule.freqType === 'weekly') return 'ทุกวัน' + THAI_DOW[Number(rule.dayOfWeek) || 0];
-      if (rule.freqType === 'biweekly') return 'ทุก ' + (rule.intervalWeeks || 2) + ' สัปดาห์';
+      if (rule.freqType === 'biweekly') {
+        var hasDow = (rule.dayOfWeek !== null && rule.dayOfWeek !== undefined && rule.dayOfWeek !== '' && !isNaN(Number(rule.dayOfWeek)));
+        var dowIdx = hasDow ? Number(rule.dayOfWeek) : 3;
+        if (!hasDow && rule.anchorDate) {
+          var ap = String(rule.anchorDate).split('-');
+          if (ap.length === 3) dowIdx = new Date(Number(ap[0]), Number(ap[1]) - 1, Number(ap[2])).getDay();
+        }
+        return 'ทุก ' + (rule.intervalWeeks || 2) + ' สัปดาห์ (วัน' + THAI_DOW[dowIdx] + ')';
+      }
       return 'เฉพาะ ' + formatThaiDate(rule.specificDate);
     }
 
@@ -3712,8 +3744,13 @@
       document.getElementById('discProgressLabel').textContent = 'สำเร็จ ' + doneCount + ' / ' + allTodays.length + ' (' + pct + '%)';
       document.getElementById('discProgressBar').style.width = pct + '%';
 
+      var slotOrderMap = { 'เช้า': 1, 'กลางวัน-เย็น': 2, 'ค่ำ/ก่อนนอน': 3, 'งานบ้านตามรอบ': 4 };
       var shownRules = allTodays.filter(function(r) {
         return selectedDisciplineSlotFilter === 'all' || (r.category || '') === selectedDisciplineSlotFilter;
+      }).slice().sort(function(a, b) {
+        var oa = slotOrderMap[a.category] || 9;
+        var ob = slotOrderMap[b.category] || 9;
+        return oa - ob;
       });
 
       var listHtml = '';
@@ -3750,7 +3787,13 @@
 
       var allHtml = '';
       (state.disciplineRules || []).forEach(function(r) {
-        allHtml += '<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 text-xs"><div class="min-w-0"><p class="font-bold text-slate-800 truncate">' + escapeHtml(r.title) + '</p><p class="text-[11px] text-slate-500">' + escapeHtml(describeRuleFrequency(r)) + '</p></div><button type="button" onclick="deleteDisciplineRule(\'' + escapeHtml(r.id) + '\')" class="p-1 text-slate-400 hover:text-rose-600">✕</button></div>';
+        allHtml += '<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 text-xs">' +
+          '<div class="min-w-0"><p class="font-bold text-slate-800 truncate">' + escapeHtml(r.title) + '</p><p class="text-[11px] text-slate-500">' + escapeHtml(describeRuleFrequency(r)) + '</p></div>' +
+          '<div class="flex items-center gap-1 shrink-0">' +
+            '<button type="button" onclick="editDisciplineRule(\'' + escapeHtml(r.id) + '\')" class="p-1 text-slate-400 hover:text-teal-700" title="แก้ไข">✎</button>' +
+            '<button type="button" onclick="deleteDisciplineRule(\'' + escapeHtml(r.id) + '\')" class="p-1 text-slate-400 hover:text-rose-600" title="ลบ">✕</button>' +
+          '</div>' +
+        '</div>';
       });
       document.getElementById('disciplineAllRulesList').innerHTML = allHtml;
     }
@@ -3811,18 +3854,21 @@
     function pickDiscPreset(title, cat) { document.getElementById('discTitleInput').value = title; document.getElementById('discCatInput').value = cat; renderDiscModalBtns(); }
     function selectDiscFreq(f) {
       document.getElementById('discFreqInput').value = f;
-      ['once', 'daily', 'weekly', 'biweekly'].forEach(function(k) {
+      ['once', 'daily', 'weekdays', 'weekly', 'biweekly'].forEach(function(k) {
         var b = document.getElementById('dfreq-' + k);
         if (b) b.classList.toggle('pill-active', k === f);
       });
-      document.getElementById('discWeeklyGroup').classList.toggle('hidden', f !== 'weekly');
+      document.getElementById('discWeeklyGroup').classList.toggle('hidden', f !== 'weekly' && f !== 'biweekly');
       document.getElementById('discBiweeklyGroup').classList.toggle('hidden', f !== 'biweekly');
       document.getElementById('discOnceGroup').classList.toggle('hidden', f !== 'once');
     }
 
     function openDisciplineRuleModal() {
+      document.getElementById('discEditId').value = '';
       document.getElementById('discTitleInput').value = '';
       document.getElementById('discCatInput').value = 'กลางวัน-เย็น';
+      document.getElementById('discDowInput').value = '3';
+      document.getElementById('discWeeksIntervalInput').value = '2';
       document.getElementById('discOnceDateInput').value = selectedDisciplineDate;
       document.getElementById('discAnchorDateInput').value = selectedDisciplineDate;
       renderDiscModalBtns();
@@ -3830,20 +3876,45 @@
       document.getElementById('disciplineRuleModal').classList.remove('hidden');
     }
 
+    function editDisciplineRule(id) {
+      var r = (state.disciplineRules || []).find(function(x) { return x.id === id; });
+      if (!r) return;
+      document.getElementById('discEditId').value = r.id;
+      document.getElementById('discTitleInput').value = r.title || '';
+      document.getElementById('discCatInput').value = r.category || 'กลางวัน-เย็น';
+      document.getElementById('discDowInput').value = String((r.dayOfWeek !== null && r.dayOfWeek !== undefined && r.dayOfWeek !== '') ? r.dayOfWeek : 3);
+      document.getElementById('discWeeksIntervalInput').value = String(r.intervalWeeks || 2);
+      document.getElementById('discAnchorDateInput').value = r.anchorDate || TODAY_YMD;
+      document.getElementById('discOnceDateInput').value = r.specificDate || selectedDisciplineDate;
+      renderDiscModalBtns();
+      selectDiscFreq(r.freqType || 'daily');
+      document.getElementById('disciplineRuleModal').classList.remove('hidden');
+    }
+
     function saveDisciplineRule() {
       var title = document.getElementById('discTitleInput').value.trim();
       if (!title) { showToast('กรุณาระบุสิ่งที่ต้องทำ'); return; }
+      var editId = document.getElementById('discEditId').value;
       var freq = document.getElementById('discFreqInput').value;
-      state.disciplineRules.push({
-        id: 'DSC-' + Date.now(),
+      var chosenDow = (freq === 'weekly' || freq === 'biweekly') ? Number(document.getElementById('discDowInput').value) : null;
+      var rawAnchor = document.getElementById('discAnchorDateInput').value || selectedDisciplineDate;
+      var alignedAnc = freq === 'biweekly' ? alignAnchorToDow(rawAnchor, chosenDow) : rawAnchor;
+      var obj = {
+        id: editId || ('DSC-' + Date.now()),
         title: title,
         category: document.getElementById('discCatInput').value,
         freqType: freq,
-        dayOfWeek: freq === 'weekly' ? Number(document.getElementById('discDowInput').value) : null,
+        dayOfWeek: chosenDow,
         intervalWeeks: freq === 'biweekly' ? Math.max(2, parseInt(document.getElementById('discWeeksIntervalInput').value, 10) || 2) : null,
-        anchorDate: document.getElementById('discAnchorDateInput').value || selectedDisciplineDate,
-        specificDate: freq === 'once' ? (document.getElementById('discOnceDateInput').value || selectedDisciplineDate) : ''
-      });
+        anchorDate: alignedAnc,
+        specificDate: freq === 'once' ? (document.getElementById('discOnceDateInput').value || selectedDisciplineDate) : '',
+        active: true
+      };
+      if (editId) {
+        state.disciplineRules = state.disciplineRules.map(function(x) { return x.id === editId ? obj : x; });
+      } else {
+        state.disciplineRules.push(obj);
+      }
       persistState(true);
       closeModal('disciplineRuleModal');
       renderDisciplineView();
