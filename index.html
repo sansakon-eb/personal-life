@@ -256,7 +256,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">2. บัญชีรายรับ-รายจ่าย</h2>
-            <p class="text-xs text-slate-500">แตะปุ่มรายการหรือหมวดหมู่ด้านล่างเพื่อดูสรุปยอด สัปดาห์ / เดือน / ปี พร้อมแนบรูปใบเสร็จ</p>
+            <p class="text-xs text-slate-500">เลือกหมวดหมู่หรือดูรายการจาก Dropdown ด้านล่าง (ซ่อนตัวเลขเงินเดือน/รายรับเป็นความลับอัตโนมัติ)</p>
           </div>
           <button type="button" onclick="openTxModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -264,40 +264,46 @@
           </button>
         </div>
 
-        <!-- Button Menus instead of Dropdowns! -->
+        <!-- Granularity & Salary Privacy Lock Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-bold text-slate-500 mr-1">ประเภท:</span>
-            <button type="button" id="ltype-all" onclick="setLedgerType('all')" class="pill-active px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold">ทั้งหมด</button>
-            <button type="button" id="ltype-expense" onclick="setLedgerType('expense')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold">รายจ่าย</button>
-            <button type="button" id="ltype-income" onclick="setLedgerType('income')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold">รายรับ</button>
-          </div>
-
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-xs font-bold text-slate-500 mr-1">สรุปกราฟ:</span>
             <button type="button" id="lgran-week" onclick="setLedgerGranularity('week')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold">รายสัปดาห์</button>
             <button type="button" id="lgran-month" onclick="setLedgerGranularity('month')" class="pill-sub-active px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold">รายเดือน</button>
             <button type="button" id="lgran-year" onclick="setLedgerGranularity('year')" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold">รายปี</button>
           </div>
+
+          <button type="button" id="toggleIncomePrivacyBtn" onclick="toggleIncomePrivacy()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            <span>🔒 ซ่อนตัวเลขเงินเดือน/รายรับอยู่ (กดเพื่อแสดง)</span>
+          </button>
         </div>
 
-        <!-- Clean Category Dropdown + Add/Manage Category + Search -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100 items-end">
-          <div class="md:col-span-5">
-            <label for="ledgerCategorySelect" class="block text-xs font-bold text-slate-600 mb-1">หมวดหมู่ (Dropdown)</label>
+        <!-- Clean Dropdown Filters: Type + Category + Item List + Search (Hides Salary from Screen!) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100 items-end">
+          <div class="lg:col-span-3">
+            <label for="ledgerTypeSelect" class="block text-xs font-bold text-slate-600 mb-1">ประเภทรายการ</label>
+            <select id="ledgerTypeSelect" onchange="onLedgerTypeSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="expense" selected>เฉพาะรายจ่าย (ซ่อนเงินเดือน)</option>
+              <option value="income">เฉพาะรายรับ</option>
+              <option value="all">ทั้งหมด (รายรับ + รายจ่าย)</option>
+            </select>
+          </div>
+          <div class="lg:col-span-4">
+            <label for="ledgerCategorySelect" class="block text-xs font-bold text-slate-600 mb-1">หมวดหมู่</label>
             <div class="flex items-center gap-1.5">
               <select id="ledgerCategorySelect" onchange="onLedgerCategorySelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
-              <button type="button" onclick="openCategoryManagerModal()" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold shrink-0">+ หมวดหมู่</button>
+              <button type="button" onclick="openCategoryManagerModal()" class="px-2.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold shrink-0">+ หมวดหมู่</button>
             </div>
           </div>
-          <div class="md:col-span-7">
-            <label for="ledgerSearchInput" class="block text-xs font-bold text-slate-600 mb-1">ค้นหาตามชื่อรายการสินค้า (เช่น ค่าไฟ, ค่าน้ำ, เติมน้ำมัน)</label>
-            <input type="text" id="ledgerSearchInput" oninput="renderLedgerView()" placeholder="พิมพ์ค้นหาชื่อรายการ หรือแตะปุ่มรายการด่วนด้านล่าง..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <div class="lg:col-span-3">
+            <label for="ledgerItemSelect" class="block text-xs font-bold text-slate-600 mb-1">ดูรายการสินค้า</label>
+            <select id="ledgerItemSelect" onchange="onLedgerItemSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+          </div>
+          <div class="lg:col-span-2">
+            <label for="ledgerSearchInput" class="block text-xs font-bold text-slate-600 mb-1">ค้นหาเพิ่มเติม</label>
+            <input type="text" id="ledgerSearchInput" oninput="renderLedgerView()" placeholder="พิมพ์ค้นหา..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
           </div>
         </div>
-
-        <!-- Compact Quick Item Chips -->
-        <div id="ledgerQuickChips" class="flex items-center gap-1.5 flex-wrap pt-0.5"></div>
       </div>
 
       <!-- Summary & Chart -->
@@ -346,7 +352,7 @@
       </div>
 
       <div class="card-surface p-4">
-        <h3 class="font-bold text-sm text-slate-900 mb-3">รายการที่ตรงกับปุ่มที่เลือก (<span id="ledgerCountLabel">0</span> รายการ)</h3>
+        <h3 class="font-bold text-sm text-slate-900 mb-3">รายการที่แสดง (<span id="ledgerCountLabel">0</span> รายการ)</h3>
         <div id="ledgerTransactionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
       </div>
     </section>
@@ -1466,9 +1472,11 @@
     // UI Filter States (All driven by Menu Buttons!)
     var selectedPaymentYm = CURRENT_YM;
     var selectedPaymentCatFilter = 'all'; // 'all' | 'unpaid' | 'paid' | category
-    var selectedLedgerType = 'all';
+    var selectedLedgerType = 'expense';
     var selectedLedgerCat = 'all';
+    var selectedLedgerItem = 'all';
     var selectedLedgerGran = 'month';
+    var hideIncomeAmounts = true;
     var selectedMaintCatFilter = 'all';
     var selectedDisciplineDate = TODAY_YMD;
     var selectedDisciplineSlotFilter = 'all';
@@ -1939,11 +1947,21 @@
     // 8. MODULE 2: LEDGER WITH BUTTON MENUS & 1-TAP PRESETS
     // =========================================================================
     function setLedgerType(t) {
-      selectedLedgerType = t;
-      ['all', 'expense', 'income'].forEach(function(x) {
-        var b = document.getElementById('ltype-' + x);
-        if (b) b.classList.toggle('pill-active', x === t);
-      });
+      selectedLedgerType = t || 'expense';
+      var sel = document.getElementById('ledgerTypeSelect');
+      if (sel) sel.value = selectedLedgerType;
+      selectedLedgerCat = 'all';
+      selectedLedgerItem = 'all';
+      renderLedgerView();
+    }
+
+    function onLedgerTypeSelectChange() {
+      var val = document.getElementById('ledgerTypeSelect').value || 'expense';
+      setLedgerType(val);
+    }
+
+    function toggleIncomePrivacy() {
+      hideIncomeAmounts = !hideIncomeAmounts;
       renderLedgerView();
     }
 
@@ -1974,17 +1992,24 @@
       return list;
     }
 
-    function buildCategoryOptionsHtml(includeAllOption, selectedVal, preferType) {
+    function buildCategoryOptionsHtml(includeAllOption, selectedVal, filterMode) {
       var cats = getAllLedgerCategories();
       var expCats = cats.filter(function(c) { return c.type !== 'income'; });
       var incCats = cats.filter(function(c) { return c.type === 'income'; });
       var html = '';
       if (includeAllOption) {
-        html += '<option value="all"' + (selectedVal === 'all' ? ' selected' : '') + '>ทุกหมวดหมู่ (แสดงทั้งหมด)</option>';
+        html += '<option value="all"' + (selectedVal === 'all' ? ' selected' : '') + '>ทุกหมวดหมู่</option>';
       }
-      var groups = preferType === 'income'
-        ? [{ label: 'หมวดรายรับ', arr: incCats }, { label: 'หมวดรายจ่าย', arr: expCats }]
-        : [{ label: 'หมวดรายจ่าย', arr: expCats }, { label: 'หมวดรายรับ', arr: incCats }];
+      var groups = [];
+      if (filterMode === 'expense_only') {
+        groups = [{ label: 'หมวดรายจ่าย', arr: expCats }];
+      } else if (filterMode === 'income_only') {
+        groups = [{ label: 'หมวดรายรับ', arr: incCats }];
+      } else if (filterMode === 'income') {
+        groups = [{ label: 'หมวดรายรับ', arr: incCats }, { label: 'หมวดรายจ่าย', arr: expCats }];
+      } else {
+        groups = [{ label: 'หมวดรายจ่าย', arr: expCats }, { label: 'หมวดรายรับ', arr: incCats }];
+      }
       groups.forEach(function(g) {
         if (!g.arr.length) return;
         html += '<optgroup label="' + g.label + '">';
@@ -1998,6 +2023,12 @@
 
     function onLedgerCategorySelectChange() {
       selectedLedgerCat = document.getElementById('ledgerCategorySelect').value || 'all';
+      selectedLedgerItem = 'all';
+      renderLedgerView();
+    }
+
+    function onLedgerItemSelectChange() {
+      selectedLedgerItem = document.getElementById('ledgerItemSelect').value || 'all';
       renderLedgerView();
     }
 
@@ -2007,14 +2038,15 @@
     }
 
     function setLedgerItemQuickFilter(itemName) {
-      document.getElementById('ledgerSearchInput').value = itemName;
+      selectedLedgerItem = itemName || 'all';
       renderLedgerView();
     }
 
     function clearLedgerFilters() {
       document.getElementById('ledgerSearchInput').value = '';
       selectedLedgerCat = 'all';
-      setLedgerType('all');
+      selectedLedgerItem = 'all';
+      setLedgerType('expense');
     }
 
     function openCategoryManagerModal() {
@@ -2078,30 +2110,56 @@
     function renderLedgerView() {
       var q = (document.getElementById('ledgerSearchInput').value || '').trim().toLowerCase();
 
-      // Populate clean Category Dropdown
-      var catSel = document.getElementById('ledgerCategorySelect');
-      if (catSel) {
-        catSel.innerHTML = buildCategoryOptionsHtml(true, selectedLedgerCat, selectedLedgerType === 'income' ? 'income' : 'expense');
+      var typeSel = document.getElementById('ledgerTypeSelect');
+      if (typeSel) typeSel.value = selectedLedgerType;
+
+      var privBtn = document.getElementById('toggleIncomePrivacyBtn');
+      if (privBtn) {
+        if (hideIncomeAmounts) {
+          privBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition';
+          privBtn.innerHTML = '<span>🔒 ซ่อนตัวเลขเงินเดือน/รายรับอยู่ (กดเพื่อแสดง)</span>';
+        } else {
+          privBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition';
+          privBtn.innerHTML = '<span>👁️ กำลังแสดงตัวเลขรายรับ (กดเพื่อซ่อน)</span>';
+        }
       }
 
-      // Top Item Quick Menu Buttons
-      var itemFreq = { 'ค่าไฟฟ้าประจำเดือน': 98, 'ค่าน้ำประปาประจำเดือน': 97, 'เติมน้ำมัน': 99 };
+      // Populate clean Category Dropdown scoped to selectedLedgerType so salary categories stay hidden in expense mode
+      var catFilterMode = selectedLedgerType === 'expense' ? 'expense_only' : (selectedLedgerType === 'income' ? 'income_only' : 'all');
+      var catSel = document.getElementById('ledgerCategorySelect');
+      if (catSel) {
+        catSel.innerHTML = buildCategoryOptionsHtml(true, selectedLedgerCat, catFilterMode);
+      }
+
+      // Populate clean Item Dropdown (replaces exposed quick-item buttons!)
+      var itemFreq = {};
+      if (selectedLedgerType !== 'income') {
+        itemFreq['ค่าไฟฟ้าประจำเดือน'] = 98;
+        itemFreq['ค่าน้ำประปาประจำเดือน'] = 97;
+        itemFreq['เติมน้ำมัน'] = 99;
+      }
       (state.transactions || []).forEach(function(tx) {
+        if (selectedLedgerType !== 'all' && tx.type !== selectedLedgerType) return;
+        if (selectedLedgerCat !== 'all' && tx.category !== selectedLedgerCat) return;
         if (tx.itemName) itemFreq[tx.itemName] = (itemFreq[tx.itemName] || 0) + 1;
       });
-      var topItems = Object.keys(itemFreq).sort(function(a, b) { return itemFreq[b] - itemFreq[a]; }).slice(0, 7);
-      var chipsHtml = '<span class="text-[11px] font-bold text-slate-500">ปุ่มดูรายสินค้า:</span>' +
-        '<button type="button" onclick="setLedgerItemQuickFilter(\'\')" class="px-2.5 py-1 rounded-lg text-xs font-bold ' + (!q ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700') + '">ทุกรายการ</button>';
-      topItems.forEach(function(name) {
-        var active = q === name.toLowerCase();
-        chipsHtml += '<button type="button" onclick="setLedgerItemQuickFilter(\'' + escapeHtml(name) + '\')" class="px-2.5 py-1 rounded-lg text-xs font-bold ' +
-          (active ? 'bg-teal-700 text-white' : 'bg-teal-50 text-teal-900 border border-teal-200 hover:bg-teal-100') + '">' + escapeHtml(name) + '</button>';
-      });
-      document.getElementById('ledgerQuickChips').innerHTML = chipsHtml;
+      var itemNames = Object.keys(itemFreq).sort(function(a, b) { return itemFreq[b] - itemFreq[a]; });
+      if (selectedLedgerItem !== 'all' && !itemFreq[selectedLedgerItem]) {
+        itemNames.unshift(selectedLedgerItem);
+      }
+      var itemSel = document.getElementById('ledgerItemSelect');
+      if (itemSel) {
+        var iOpts = '<option value="all"' + (selectedLedgerItem === 'all' ? ' selected' : '') + '>ทุกรายการสินค้า</option>';
+        itemNames.forEach(function(name) {
+          iOpts += '<option value="' + escapeHtml(name) + '"' + (selectedLedgerItem === name ? ' selected' : '') + '>' + escapeHtml(name) + '</option>';
+        });
+        itemSel.innerHTML = iOpts;
+      }
 
       var filtered = (state.transactions || []).filter(function(tx) {
         if (selectedLedgerType !== 'all' && tx.type !== selectedLedgerType) return false;
         if (selectedLedgerCat !== 'all' && tx.category !== selectedLedgerCat) return false;
+        if (selectedLedgerItem !== 'all' && tx.itemName !== selectedLedgerItem) return false;
         if (q) {
           var hay = ((tx.itemName || '') + ' ' + (tx.note || '') + ' ' + (tx.category || '')).toLowerCase();
           if (hay.indexOf(q) === -1) return false;
@@ -2110,20 +2168,32 @@
       }).sort(function(a, b) { return (b.date || '').localeCompare(a.date || ''); });
 
       var titleParts = [];
+      titleParts.push(selectedLedgerType === 'expense' ? 'รายจ่าย' : (selectedLedgerType === 'income' ? 'รายรับ' : 'ทั้งหมด'));
       if (selectedLedgerCat !== 'all') titleParts.push(selectedLedgerCat);
+      if (selectedLedgerItem !== 'all') titleParts.push(selectedLedgerItem);
       if (q) titleParts.push('"' + document.getElementById('ledgerSearchInput').value.trim() + '"');
-      document.getElementById('ledgerFocusTitle').textContent = 'สรุปยอด: ' + (titleParts.length ? titleParts.join(' · ') : 'ทั้งหมด');
+      document.getElementById('ledgerFocusTitle').textContent = 'สรุปยอด: ' + titleParts.join(' · ');
 
       var thisWeekKey = getIsoWeekKey(TODAY_YMD);
       var thisYear = TODAY_YMD.slice(0, 4);
       var weekSum = 0, monthSum = 0, yearSum = 0, totalInc = 0, totalExp = 0;
       var buckets = {};
 
+      var isViewingIncomeMetric = (selectedLedgerType === 'income') ||
+        (selectedLedgerType === 'all' && filtered.length > 0 && filtered.every(function(t) { return t.type === 'income'; }));
+
       filtered.forEach(function(tx) {
         var amt = Number(tx.amount) || 0;
         if (tx.type === 'income') totalInc += amt; else totalExp += amt;
-        var metricVal = (selectedLedgerType === 'income') ? (tx.type === 'income' ? amt : 0) : (tx.type === 'expense' ? amt : (q || selectedLedgerCat !== 'all' ? amt : 0));
-        if (!q && selectedLedgerCat === 'all' && selectedLedgerType === 'all') metricVal = tx.type === 'expense' ? amt : 0;
+        var metricVal = 0;
+        if (selectedLedgerType === 'income') {
+          metricVal = tx.type === 'income' ? amt : 0;
+        } else if (selectedLedgerType === 'expense') {
+          metricVal = tx.type === 'expense' ? amt : 0;
+        } else {
+          // When viewing 'all', default summary/chart to expenses unless explicitly filtering an income item/category
+          metricVal = isViewingIncomeMetric ? amt : (tx.type === 'expense' ? amt : 0);
+        }
 
         if (tx.date) {
           if (getIsoWeekKey(tx.date) === thisWeekKey) weekSum += metricVal;
@@ -2135,10 +2205,12 @@
         }
       });
 
-      document.getElementById('ledgerWeekStat').textContent = formatMoney(weekSum) + ' ฿';
-      document.getElementById('ledgerMonthStat').textContent = formatMoney(monthSum) + ' ฿';
-      document.getElementById('ledgerYearStat').textContent = formatMoney(yearSum) + ' ฿';
-      document.getElementById('ledgerIncomeTotal').textContent = 'รายรับรวม: ' + formatMoney(totalInc) + ' ฿';
+      var maskActiveForMainStats = hideIncomeAmounts && isViewingIncomeMetric;
+
+      document.getElementById('ledgerWeekStat').textContent = maskActiveForMainStats ? '•••••• ฿' : (formatMoney(weekSum) + ' ฿');
+      document.getElementById('ledgerMonthStat').textContent = maskActiveForMainStats ? '•••••• ฿' : (formatMoney(monthSum) + ' ฿');
+      document.getElementById('ledgerYearStat').textContent = maskActiveForMainStats ? '•••••• ฿' : (formatMoney(yearSum) + ' ฿');
+      document.getElementById('ledgerIncomeTotal').textContent = 'รายรับรวม: ' + (hideIncomeAmounts ? '•••••• ฿' : (formatMoney(totalInc) + ' ฿'));
       document.getElementById('ledgerExpenseTotal').textContent = 'รายจ่ายรวม: ' + formatMoney(totalExp) + ' ฿';
       document.getElementById('ledgerCountLabel').textContent = String(filtered.length);
 
@@ -2148,25 +2220,26 @@
         var lbl = selectedLedgerGran === 'month' ? formatThaiYm(k) : k;
         bListHtml += '<div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-slate-50 border border-slate-100">' +
           '<span class="font-medium text-slate-700">' + escapeHtml(lbl) + '</span>' +
-          '<span class="font-bold text-slate-900">' + formatMoney(buckets[k]) + ' ฿</span>' +
+          '<span class="font-bold text-slate-900">' + (maskActiveForMainStats ? '•••••• ฿' : (formatMoney(buckets[k]) + ' ฿')) + '</span>' +
         '</div>';
       });
       document.getElementById('ledgerPeriodBreakdownList').innerHTML = bListHtml || '<p class="col-span-2 text-xs text-slate-400">ยังไม่มีข้อมูล</p>';
 
       renderLedgerChart(
         sortedKeys.map(function(k) { return selectedLedgerGran === 'month' ? formatThaiYm(k) : k; }),
-        sortedKeys.map(function(k) { return buckets[k]; })
+        sortedKeys.map(function(k) { return maskActiveForMainStats ? 0 : buckets[k]; })
       );
 
       var txContainer = document.getElementById('ledgerTransactionsContainer');
       if (filtered.length === 0) {
-        txContainer.innerHTML = '<div class="col-span-full p-6 text-center text-slate-500 text-sm">ไม่พบรายการตามปุ่มที่เลือก กดปุ่ม "+ จดรายรับ / รายจ่าย" เพื่อเพิ่มรายการใหม่ได้เลย</div>';
+        txContainer.innerHTML = '<div class="col-span-full p-6 text-center text-slate-500 text-sm">ไม่พบรายการตามตัวกรองที่เลือก กดปุ่ม "+ จดรายรับ / รายจ่าย" เพื่อเพิ่มรายการใหม่ได้เลย</div>';
         return;
       }
       var rowsHtml = '';
       filtered.forEach(function(tx) {
         var isInc = tx.type === 'income';
         var hasRec = Boolean(tx.receiptData || tx.receiptDriveUrl);
+        var displayAmt = (isInc && hideIncomeAmounts) ? '+•••••• ฿' : ((isInc ? '+' : '-') + formatMoney(tx.amount) + ' ฿');
         rowsHtml += '<div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2.5 hover:border-teal-400 transition">' +
           '<div class="flex items-start gap-2.5 min-w-0">' +
             '<span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ' + (isInc ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800') + '">' + (isInc ? '+' : '-') + '</span>' +
@@ -2176,7 +2249,7 @@
             '</div>' +
           '</div>' +
           '<div class="flex items-center gap-1.5 shrink-0">' +
-            '<span class="font-bold text-xs sm:text-sm ' + (isInc ? 'text-emerald-700' : 'text-rose-700') + '">' + (isInc ? '+' : '-') + formatMoney(tx.amount) + ' ฿</span>' +
+            '<span class="font-bold text-xs sm:text-sm ' + (isInc ? 'text-emerald-700' : 'text-rose-700') + '">' + displayAmt + '</span>' +
             (hasRec ? '<button type="button" onclick="viewTxReceipt(\'' + escapeHtml(tx.id) + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-100 text-teal-800">ใบเสร็จ</button>' : '') +
             '<button type="button" onclick="editTransaction(\'' + escapeHtml(tx.id) + '\')" class="p-1 text-slate-400 hover:text-slate-700">✎</button>' +
             '<button type="button" onclick="deleteTransaction(\'' + escapeHtml(tx.id) + '\')" class="p-1 text-slate-400 hover:text-rose-600">✕</button>' +
@@ -2207,6 +2280,7 @@
 
       var pHtml = '';
       TX_QUICK_PRESETS.forEach(function(p, idx) {
+        if (p.type !== curType) return;
         pHtml += '<button type="button" onclick="applyTxQuickPreset(' + idx + ')" class="p-2 rounded-xl border border-teal-200 bg-teal-50/60 hover:bg-teal-100 text-left text-xs font-bold text-teal-950 transition truncate">' + escapeHtml(p.label) + '</button>';
       });
       document.getElementById('txPresetMenuBtns').innerHTML = pHtml;
@@ -2215,7 +2289,7 @@
       registerNewLedgerCategory(curCat, curType);
       var sel = document.getElementById('txCategorySelect');
       if (sel) {
-        sel.innerHTML = buildCategoryOptionsHtml(false, curCat, curType);
+        sel.innerHTML = buildCategoryOptionsHtml(false, curCat, curType === 'income' ? 'income_only' : 'expense_only');
         sel.value = curCat;
       }
     }
@@ -2306,6 +2380,10 @@
     function editTransaction(id) {
       var tx = state.transactions.find(function(x) { return x.id === id; });
       if (!tx) return;
+      if (tx.type === 'income' && hideIncomeAmounts) {
+        showToast('กดปุ่ม "ซ่อนตัวเลขเงินเดือน/รายรับอยู่ (กดเพื่อแสดง)" ด้านบนก่อนแก้ไขรายรับ');
+        return;
+      }
       document.getElementById('txEditId').value = tx.id;
       document.getElementById('txTypeInput').value = tx.type;
       document.getElementById('txCategoryInput').value = tx.category || 'อื่นๆ';
