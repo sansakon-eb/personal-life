@@ -255,7 +255,7 @@
       <div class="card-surface p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">2. บัญชีรายรับ-รายจ่าย (กดปุ่มเมนูเพื่อดูยอดทันที)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">2. บัญชีรายรับ-รายจ่าย</h2>
             <p class="text-xs text-slate-500">แตะปุ่มรายการหรือหมวดหมู่ด้านล่างเพื่อดูสรุปยอด สัปดาห์ / เดือน / ปี พร้อมแนบรูปใบเสร็จ</p>
           </div>
           <button type="button" onclick="openTxModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm">
@@ -281,17 +281,23 @@
           </div>
         </div>
 
-        <!-- Category Menu Buttons -->
-        <div>
-          <p class="text-[11px] font-bold text-slate-500 mb-1.5">กดปุ่มหมวดหมู่เพื่อกรองดูทันที:</p>
-          <div id="ledgerCategoryBtns" class="flex flex-wrap gap-1.5"></div>
+        <!-- Clean Category Dropdown + Add/Manage Category + Search -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100 items-end">
+          <div class="md:col-span-5">
+            <label for="ledgerCategorySelect" class="block text-xs font-bold text-slate-600 mb-1">หมวดหมู่ (Dropdown)</label>
+            <div class="flex items-center gap-1.5">
+              <select id="ledgerCategorySelect" onchange="onLedgerCategorySelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+              <button type="button" onclick="openCategoryManagerModal()" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold shrink-0">+ หมวดหมู่</button>
+            </div>
+          </div>
+          <div class="md:col-span-7">
+            <label for="ledgerSearchInput" class="block text-xs font-bold text-slate-600 mb-1">ค้นหาตามชื่อรายการสินค้า (เช่น ค่าไฟ, ค่าน้ำ, เติมน้ำมัน)</label>
+            <input type="text" id="ledgerSearchInput" oninput="renderLedgerView()" placeholder="พิมพ์ค้นหาชื่อรายการ หรือแตะปุ่มรายการด่วนด้านล่าง..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
         </div>
 
-        <!-- Item Quick Menu Buttons + Optional Search -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-          <div id="ledgerQuickChips" class="flex items-center gap-1.5 flex-wrap"></div>
-          <input type="text" id="ledgerSearchInput" oninput="renderLedgerView()" placeholder="พิมพ์ค้นหาชื่อรายการเพิ่มเติม..." class="sm:w-56 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
-        </div>
+        <!-- Compact Quick Item Chips -->
+        <div id="ledgerQuickChips" class="flex items-center gap-1.5 flex-wrap pt-0.5"></div>
       </div>
 
       <!-- Summary & Chart -->
@@ -709,10 +715,17 @@
         <div id="txPresetMenuBtns" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
       </div>
 
-      <!-- Category Buttons -->
-      <div>
-        <p class="text-xs font-bold text-slate-600 mb-1.5">หมวดหมู่:</p>
-        <div id="txModalCategoryBtns" class="flex flex-wrap gap-1.5"></div>
+      <!-- Category Dropdown + Add New Category Inline -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="txCategorySelect" class="text-xs font-bold text-slate-700">เลือกหมวดหมู่ *</label>
+          <button type="button" onclick="toggleInlineNewCatBox()" class="text-xs font-bold text-teal-700 hover:text-teal-900">+ เพิ่มหมวดหมู่ใหม่</button>
+        </div>
+        <select id="txCategorySelect" onchange="onTxModalCategorySelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+        <div id="inlineNewCatBox" class="hidden p-2.5 rounded-xl bg-teal-50 border border-teal-200 flex items-center gap-2">
+          <input type="text" id="inlineNewCatInput" placeholder="พิมพ์ชื่อหมวดใหม่ เช่น ค่าน้ำ, ค่าไฟ, ค่าส่วนกลาง..." class="w-full px-3 py-1.5 rounded-lg border border-teal-300 text-xs sm:text-sm bg-white focus:outline-none" />
+          <button type="button" onclick="saveInlineNewCategory()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shrink-0">เพิ่มหมวด</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1150,6 +1163,32 @@
     </div>
   </div>
 
+
+  <!-- Modal 11: Manage / Add Ledger Categories -->
+  <div id="categoryManagerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">จัดการ / เพิ่มหมวดหมู่รายรับ-รายจ่าย</h3>
+        <button type="button" onclick="closeModal('categoryManagerModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-2.5">
+        <p class="text-xs font-bold text-teal-900">สร้างหมวดหมู่ใหม่</p>
+        <div class="grid grid-cols-3 gap-2">
+          <select id="newCatTypeSelect" class="px-2.5 py-2 rounded-lg border border-teal-300 bg-white text-xs font-bold text-slate-800">
+            <option value="expense">รายจ่าย</option>
+            <option value="income">รายรับ</option>
+          </select>
+          <input type="text" id="newCatNameInput" placeholder="เช่น ค่าน้ำ, ค่าไฟ..." class="col-span-2 px-3 py-2 rounded-lg border border-teal-300 bg-white text-xs sm:text-sm" />
+        </div>
+        <button type="button" onclick="addCategoryFromManager()" class="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold">+ เพิ่มเข้า Dropdown หมวดหมู่</button>
+      </div>
+      <div>
+        <p class="text-xs font-bold text-slate-600 mb-2">หมวดหมู่ทั้งหมดในระบบ:</p>
+        <div id="categoryManagerList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </div>
+
   <input type="file" id="hiddenSlipFileInput" accept="image/*" class="hidden" onchange="handleSlipFileSelected(event)" />
 
   <div id="appToast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl">
@@ -1248,18 +1287,31 @@
     var LEGACY_STORAGE_KEY = 'personal_life_os_v1';
 
     var BILL_CATEGORIES = ['ค่าบ้าน', 'ค่ารถ', 'เงินกู้', 'ผ่อนของ/รายงวด', 'สาธารณูปโภค', 'อินเทอร์เน็ต/สื่อสาร', 'Subscription'];
-    var LEDGER_CATEGORIES = ['การเดินทาง/น้ำมัน', 'ผักสดตลาดนัด', 'ซื้อของกินเข้าบ้าน', 'ซื้อของใช้ภายในบ้าน', 'สุขภาพ/ของใช้ส่วนตัว', 'ดูแลรถยนต์/มอเตอร์ไซค์', 'เงินเดือนประจำ', 'รายรับเสริม', 'อื่นๆ'];
+    var DEFAULT_LEDGER_CATEGORY_OBJS = [
+      { name: 'ค่าไฟฟ้า', type: 'expense' },
+      { name: 'ค่าน้ำประปา', type: 'expense' },
+      { name: 'สาธารณูปโภค/อินเทอร์เน็ต', type: 'expense' },
+      { name: 'การเดินทาง/น้ำมัน', type: 'expense' },
+      { name: 'ผักสดตลาดนัด', type: 'expense' },
+      { name: 'ซื้อของกินเข้าบ้าน', type: 'expense' },
+      { name: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { name: 'สุขภาพ/ของใช้ส่วนตัว', type: 'expense' },
+      { name: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
+      { name: 'อื่นๆ', type: 'expense' },
+      { name: 'เงินเดือนประจำ', type: 'income' },
+      { name: 'รายรับเสริม', type: 'income' }
+    ];
     var TX_QUICK_PRESETS = [
+      { label: '⚡ ค่าไฟฟ้า', item: 'ค่าไฟฟ้าประจำเดือน', cat: 'ค่าไฟฟ้า', type: 'expense' },
+      { label: '💧 ค่าน้ำประปา', item: 'ค่าน้ำประปาประจำเดือน', cat: 'ค่าน้ำประปา', type: 'expense' },
       { label: '⛽ เติมน้ำมันรถยนต์', item: 'เติมน้ำมัน', cat: 'การเดินทาง/น้ำมัน', type: 'expense' },
       { label: '🛵 เติมน้ำมันมอไซค์', item: 'เติมน้ำมันมอเตอร์ไซค์', cat: 'การเดินทาง/น้ำมัน', type: 'expense' },
       { label: '🥬 ผักสดตลาดนัด', item: 'ผักสดตลาดนัด (รอบ 2-3 วัน)', cat: 'ผักสดตลาดนัด', type: 'expense' },
       { label: '🥩 ซื้อของสด Makro', item: 'ซื้อของสดรายเดือน Makro', cat: 'ซื้อของกินเข้าบ้าน', type: 'expense' },
-      { label: '🧴 น้ำยาซักผ้า/ปรับผ้านุ่ม', item: 'น้ำยาซักผ้า/ปรับผ้านุ่ม', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
-      { label: '🍽️ น้ำยาล้างจาน/ถุงขยะ', item: 'ของใช้ในครัว/ถุงขยะ', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
-      { label: '🪥 ของใช้ส่วนตัว/ยาสีฟัน', item: 'ยาสีฟัน/แชมพู/สบู่', cat: 'สุขภาพ/ของใช้ส่วนตัว', type: 'expense' },
+      { label: '🧴 ของใช้ภายในบ้าน', item: 'น้ำยาซักผ้า/ของใช้ในบ้าน', cat: 'ซื้อของใช้ภายในบ้าน', type: 'expense' },
+      { label: '🪥 ของใช้ส่วนตัว', item: 'ยาสีฟัน/แชมพู/สบู่', cat: 'สุขภาพ/ของใช้ส่วนตัว', type: 'expense' },
       { label: '🔧 เซอร์วิสรถ/มอไซค์', item: 'เช็กระยะ/ซ่อมบำรุงรถ', cat: 'ดูแลรถยนต์/มอเตอร์ไซค์', type: 'expense' },
-      { label: '🍜 อาหาร/เครื่องดื่ม', item: 'อาหารและเครื่องดื่ม', cat: 'ซื้อของกินเข้าบ้าน', type: 'expense' },
-      { label: '🛣️ ค่าทางด่วน/ที่จอดรถ', item: 'ค่าทางด่วน/ที่จอดรถ', cat: 'การเดินทาง/น้ำมัน', type: 'expense' },
+      { label: '🌐 ค่าเน็ต/โทรศัพท์', item: 'ค่าอินเทอร์เน็ต/มือถือ', cat: 'สาธารณูปโภค/อินเทอร์เน็ต', type: 'expense' },
       { label: '💰 เงินเดือนประจำ', item: 'เงินเดือนประจำ', cat: 'เงินเดือนประจำ', type: 'income' },
       { label: '💵 รายรับเสริม', item: 'รายรับเสริมพิเศษ', cat: 'รายรับเสริม', type: 'income' }
     ];
@@ -1399,6 +1451,8 @@
           { id: 'DSC-05', title: 'ล้างห้องน้ำชั้นล่าง (ทุก 2 สัปดาห์)', category: 'งานบ้านตามรอบ', freqType: 'biweekly', dayOfWeek: null, intervalWeeks: 2, anchorDate: TODAY_YMD, specificDate: '' }
         ],
         disciplineLogs: {},
+        customLedgerCategories: [],
+        removedLedgerCategories: [],
         customRecipes: [],
         monthlyMealPlans: plansCopy,
         mealSeedCounters: {},
@@ -1902,6 +1956,51 @@
       renderLedgerView();
     }
 
+    function getAllLedgerCategories() {
+      var removed = state.removedLedgerCategories || [];
+      var map = {};
+      var list = [];
+      function addCat(name, type, isCustom) {
+        var n = String(name || '').trim();
+        if (!n || removed.indexOf(n) !== -1 || map[n]) return;
+        map[n] = true;
+        list.push({ name: n, type: type === 'income' ? 'income' : 'expense', isCustom: Boolean(isCustom) });
+      }
+      DEFAULT_LEDGER_CATEGORY_OBJS.forEach(function(c) { addCat(c.name, c.type, false); });
+      (state.customLedgerCategories || []).forEach(function(c) { addCat(c.name, c.type, true); });
+      (state.transactions || []).forEach(function(tx) {
+        if (tx.category) addCat(tx.category, tx.type === 'income' ? 'income' : 'expense', true);
+      });
+      return list;
+    }
+
+    function buildCategoryOptionsHtml(includeAllOption, selectedVal, preferType) {
+      var cats = getAllLedgerCategories();
+      var expCats = cats.filter(function(c) { return c.type !== 'income'; });
+      var incCats = cats.filter(function(c) { return c.type === 'income'; });
+      var html = '';
+      if (includeAllOption) {
+        html += '<option value="all"' + (selectedVal === 'all' ? ' selected' : '') + '>ทุกหมวดหมู่ (แสดงทั้งหมด)</option>';
+      }
+      var groups = preferType === 'income'
+        ? [{ label: 'หมวดรายรับ', arr: incCats }, { label: 'หมวดรายจ่าย', arr: expCats }]
+        : [{ label: 'หมวดรายจ่าย', arr: expCats }, { label: 'หมวดรายรับ', arr: incCats }];
+      groups.forEach(function(g) {
+        if (!g.arr.length) return;
+        html += '<optgroup label="' + g.label + '">';
+        g.arr.forEach(function(c) {
+          html += '<option value="' + escapeHtml(c.name) + '"' + (selectedVal === c.name ? ' selected' : '') + '>' + escapeHtml(c.name) + '</option>';
+        });
+        html += '</optgroup>';
+      });
+      return html;
+    }
+
+    function onLedgerCategorySelectChange() {
+      selectedLedgerCat = document.getElementById('ledgerCategorySelect').value || 'all';
+      renderLedgerView();
+    }
+
     function setLedgerCategoryFilter(cat) {
       selectedLedgerCat = cat;
       renderLedgerView();
@@ -1918,21 +2017,75 @@
       setLedgerType('all');
     }
 
+    function openCategoryManagerModal() {
+      document.getElementById('newCatNameInput').value = '';
+      renderCategoryManagerList();
+      document.getElementById('categoryManagerModal').classList.remove('hidden');
+    }
+
+    function renderCategoryManagerList() {
+      var cats = getAllLedgerCategories();
+      var html = '';
+      cats.forEach(function(c) {
+        var badge = c.type === 'income'
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">รายรับ</span>'
+          : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">รายจ่าย</span>';
+        html += '<div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">' +
+          '<div class="flex items-center gap-2">' + badge + '<span class="font-bold text-slate-800">' + escapeHtml(c.name) + '</span></div>' +
+          '<button type="button" onclick="removeLedgerCategory(\'' + escapeHtml(c.name) + '\')" class="px-2 py-0.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold" title="ลบหมวดนี้">ลบ</button>' +
+        '</div>';
+      });
+      document.getElementById('categoryManagerList').innerHTML = html;
+    }
+
+    function registerNewLedgerCategory(name, type) {
+      var clean = String(name || '').trim();
+      if (!clean) return false;
+      state.removedLedgerCategories = (state.removedLedgerCategories || []).filter(function(x) { return x !== clean; });
+      state.customLedgerCategories = state.customLedgerCategories || [];
+      var exists = getAllLedgerCategories().some(function(c) { return c.name === clean; });
+      if (!exists) {
+        state.customLedgerCategories.push({ name: clean, type: type === 'income' ? 'income' : 'expense' });
+      }
+      persistState(false);
+      return true;
+    }
+
+    function addCategoryFromManager() {
+      var name = document.getElementById('newCatNameInput').value.trim();
+      var type = document.getElementById('newCatTypeSelect').value;
+      if (!registerNewLedgerCategory(name, type)) {
+        showToast('กรุณาพิมพ์ชื่อหมวดหมู่ที่ต้องการเพิ่ม');
+        return;
+      }
+      document.getElementById('newCatNameInput').value = '';
+      renderCategoryManagerList();
+      renderLedgerView();
+      showToast('เพิ่มหมวดหมู่ "' + name + '" เข้า Dropdown เรียบร้อย ✓');
+    }
+
+    function removeLedgerCategory(name) {
+      state.customLedgerCategories = (state.customLedgerCategories || []).filter(function(c) { return c.name !== name; });
+      state.removedLedgerCategories = state.removedLedgerCategories || [];
+      if (state.removedLedgerCategories.indexOf(name) === -1) state.removedLedgerCategories.push(name);
+      if (selectedLedgerCat === name) selectedLedgerCat = 'all';
+      persistState(false);
+      renderCategoryManagerList();
+      renderLedgerView();
+      showToast('ลบหมวดหมู่ "' + name + '" ออกแล้ว');
+    }
+
     function renderLedgerView() {
       var q = (document.getElementById('ledgerSearchInput').value || '').trim().toLowerCase();
 
-      // Category Menu Buttons
-      var catHtml = '<button type="button" onclick="setLedgerCategoryFilter(\'all\')" class="px-3 py-1.5 rounded-xl border text-xs font-bold ' +
-        (selectedLedgerCat === 'all' ? 'pill-active' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100') + '">ทุกหมวด</button>';
-      LEDGER_CATEGORIES.forEach(function(c) {
-        var act = selectedLedgerCat === c;
-        catHtml += '<button type="button" onclick="setLedgerCategoryFilter(\'' + escapeHtml(c) + '\')" class="px-3 py-1.5 rounded-xl border text-xs font-bold ' +
-          (act ? 'pill-active' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100') + '">' + escapeHtml(c) + '</button>';
-      });
-      document.getElementById('ledgerCategoryBtns').innerHTML = catHtml;
+      // Populate clean Category Dropdown
+      var catSel = document.getElementById('ledgerCategorySelect');
+      if (catSel) {
+        catSel.innerHTML = buildCategoryOptionsHtml(true, selectedLedgerCat, selectedLedgerType === 'income' ? 'income' : 'expense');
+      }
 
-      // Top Item Quick Menu Buttons (Always includes เติมน้ำมัน + frequent items!)
-      var itemFreq = { 'เติมน้ำมัน': 99 };
+      // Top Item Quick Menu Buttons
+      var itemFreq = { 'ค่าไฟฟ้าประจำเดือน': 98, 'ค่าน้ำประปาประจำเดือน': 97, 'เติมน้ำมัน': 99 };
       (state.transactions || []).forEach(function(tx) {
         if (tx.itemName) itemFreq[tx.itemName] = (itemFreq[tx.itemName] || 0) + 1;
       });
@@ -2059,17 +2212,47 @@
       document.getElementById('txPresetMenuBtns').innerHTML = pHtml;
 
       var curCat = document.getElementById('txCategoryInput').value;
-      var cHtml = '';
-      LEDGER_CATEGORIES.forEach(function(c) {
-        cHtml += '<button type="button" onclick="selectTxModalCategory(\'' + escapeHtml(c) + '\')" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold ' +
-          (curCat === c ? 'pill-active' : 'bg-slate-50 border-slate-200 text-slate-700') + '">' + escapeHtml(c) + '</button>';
-      });
-      document.getElementById('txModalCategoryBtns').innerHTML = cHtml;
+      registerNewLedgerCategory(curCat, curType);
+      var sel = document.getElementById('txCategorySelect');
+      if (sel) {
+        sel.innerHTML = buildCategoryOptionsHtml(false, curCat, curType);
+        sel.value = curCat;
+      }
+    }
+
+    function onTxModalCategorySelectChange() {
+      var val = document.getElementById('txCategorySelect').value;
+      if (val) document.getElementById('txCategoryInput').value = val;
+    }
+
+    function toggleInlineNewCatBox() {
+      var box = document.getElementById('inlineNewCatBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('inlineNewCatInput').focus();
+      }
+    }
+
+    function saveInlineNewCategory() {
+      var inp = document.getElementById('inlineNewCatInput');
+      var name = (inp.value || '').trim();
+      var curType = document.getElementById('txTypeInput').value;
+      if (!registerNewLedgerCategory(name, curType)) {
+        showToast('กรุณาพิมพ์ชื่อหมวดหมู่ใหม่');
+        return;
+      }
+      inp.value = '';
+      document.getElementById('inlineNewCatBox').classList.add('hidden');
+      document.getElementById('txCategoryInput').value = name;
+      renderTxModalButtons();
+      renderLedgerView();
+      showToast('เพิ่มและเลือกหมวดหมู่ "' + name + '" เรียบร้อย ✓');
     }
 
     function selectTxModalType(t) {
       document.getElementById('txTypeInput').value = t;
       if (t === 'income') document.getElementById('txCategoryInput').value = 'เงินเดือนประจำ';
+      else if (document.getElementById('txCategoryInput').value === 'เงินเดือนประจำ') document.getElementById('txCategoryInput').value = 'ค่าไฟฟ้า';
       renderTxModalButtons();
     }
 
@@ -2091,7 +2274,8 @@
     function openTxModal() {
       document.getElementById('txEditId').value = '';
       document.getElementById('txTypeInput').value = 'expense';
-      document.getElementById('txCategoryInput').value = 'การเดินทาง/น้ำมัน';
+      document.getElementById('txCategoryInput').value = (selectedLedgerCat && selectedLedgerCat !== 'all') ? selectedLedgerCat : 'ค่าไฟฟ้า';
+      document.getElementById('inlineNewCatBox').classList.add('hidden');
       document.getElementById('txDateInput').value = TODAY_YMD;
       document.getElementById('txItemNameInput').value = '';
       document.getElementById('txAmountInput').value = '';
@@ -2148,7 +2332,7 @@
         id: editId || ('TX-' + Date.now()),
         date: date,
         type: document.getElementById('txTypeInput').value,
-        category: document.getElementById('txCategoryInput').value,
+        category: document.getElementById('txCategorySelect').value || document.getElementById('txCategoryInput').value,
         itemName: itemName,
         amount: amount,
         note: document.getElementById('txNoteInput').value.trim(),
