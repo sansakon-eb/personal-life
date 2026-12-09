@@ -391,61 +391,81 @@
       <div id="maintenanceCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
     </section>
 
-    <!-- ================= TAB 4: DAILY DISCIPLINE TRACKER ================= -->
-    <section id="view-discipline" class="hidden space-y-4">
-      <div class="card-surface p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <!-- ================= TAB 4: DAILY DISCIPLINE TRACKER (CLEAN TODAY AGENDA) ================= -->
+    <section id="view-discipline" class="hidden space-y-4 max-w-4xl mx-auto">
+      <!-- Hero Today Header + Clean Day Filter Dropdown -->
+      <div class="card-surface p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">4. ตารางฝึกวินัย & กิจวัตรประจำวัน</h2>
-            <p class="text-xs text-slate-500">กดปุ่มเลือกวันและช่วงเวลาด้านล่างได้เลย พร้อมบันทึกสาเหตุข้อที่ทำไม่สำเร็จ</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="discTodayBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-teal-700 text-white">วันนี้</span>
+              <h2 id="discDayTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">สิ่งที่ต้องทำวันนี้</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">เรียงตามลำดับเวลาตั้งแต่ตื่นนอนเช้า → ทำงาน → เย็น/ก่อนนอน → งานบ้านประจำวัน</p>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="jumpDisciplineToday()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">กลับมาวันนี้</button>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="discBackTodayBtn" onclick="jumpDisciplineToday()" class="hidden px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold">
+              ← กลับมาวันนี้
+            </button>
+            <button type="button" onclick="toggleDisciplineManagePanel()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+              ⚙️ จัดการกติกา
+            </button>
             <button type="button" onclick="openDisciplineRuleModal()" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm">
               <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>+ เพิ่มวินัย / งานเสริม</span>
+              <span>+ เพิ่มรายการ</span>
             </button>
           </div>
         </div>
 
-        <!-- 7-Day Quick Buttons Bar -->
-        <div class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-100">
-          <button type="button" onclick="shiftDisciplineDate(-7)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">◀ สัปดาห์ก่อน</button>
-          <div id="disciplineWeekDayBtns" class="flex flex-wrap gap-1.5 flex-1"></div>
-          <button type="button" onclick="shiftDisciplineDate(7)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">สัปดาห์หน้า ▶</button>
-          <input type="date" id="disciplineDatePicker" onchange="onDisciplineDateChange()" class="px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50" />
+        <!-- Progress Bar -->
+        <div class="p-3 rounded-xl bg-teal-50/60 border border-teal-200/80">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-bold text-teal-950">ความคืบหน้าของวันนี้</span>
+            <span id="discProgressLabel" class="font-extrabold text-teal-800">สำเร็จ 0 / 0 ข้อ (0%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-teal-200/60">
+            <div id="discProgressBar" class="h-full bg-teal-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
         </div>
 
-        <!-- Time-Slot Filter Buttons -->
-        <div id="disciplineSlotBtns" class="flex flex-wrap gap-1.5"></div>
-
-        <div>
-          <div class="flex items-center justify-between text-xs mb-1">
-            <span id="discDayTitle" class="font-bold text-slate-800"></span>
-            <span id="discProgressLabel" class="font-bold text-teal-700">สำเร็จ 0 / 0 (0%)</span>
+        <!-- Clean Day & Time-Slot Filter Bar (Dropdowns instead of 15 buttons!) -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100 items-end">
+          <div class="sm:col-span-6">
+            <label for="disciplineDaySelect" class="block text-xs font-bold text-slate-600 mb-1">ฟิลเตอร์ดูวันอื่นๆ (เลือกจาก Dropdown)</label>
+            <select id="disciplineDaySelect" onchange="onDisciplineDaySelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
           </div>
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-            <div id="discProgressBar" class="h-full bg-teal-600 transition-all duration-300" style="width: 0%"></div>
+          <div class="sm:col-span-3">
+            <label for="disciplineDatePicker" class="block text-xs font-bold text-slate-600 mb-1">หรือระบุวันที่ในปฏิทิน</label>
+            <input type="date" id="disciplineDatePicker" onchange="onDisciplineDateChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="disciplineSlotSelect" class="block text-xs font-bold text-slate-600 mb-1">กรองช่วงเวลา</label>
+            <select id="disciplineSlotSelect" onchange="onDisciplineSlotSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-8">
-          <div id="disciplineChecklistContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      <!-- Clean Step-by-Step Chronological Agenda for Selected Day -->
+      <div id="disciplineChecklistContainer" class="space-y-3.5"></div>
+
+      <!-- Collapsible Manage All Rules & Failure Reflection Panel (Hidden by default so Today's list stays ultra-clean!) -->
+      <div id="disciplineManagePanel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card-surface p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">⚙️ กติกาทั้งหมดในระบบ</h3>
+            <button type="button" onclick="toggleDisciplineManagePanel()" class="text-xs font-bold text-slate-500 hover:text-slate-800">ซ่อน ▲</button>
+          </div>
+          <p class="text-[11px] text-slate-500">รายการด้านล่างคือแม่แบบทั้งหมด ระบบจะดึงเฉพาะข้อที่ตรงกับวันนั้นๆ ขึ้นมาแสดงข้างบนอัตโนมัติ</p>
+          <div id="disciplineAllRulesList" class="space-y-1.5 max-h-72 overflow-y-auto"></div>
         </div>
-        <div class="lg:col-span-4 space-y-3">
-          <div class="card-surface p-4 space-y-2">
-            <h3 class="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-1.5">
-              <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i>
-              <span>สมุดทบทวนสาเหตุที่ไม่สำเร็จ</span>
-            </h3>
-            <div id="disciplineFailureReflectionList" class="space-y-2 max-h-60 overflow-y-auto"></div>
-          </div>
-          <div class="card-surface p-4 space-y-2">
-            <h3 class="font-bold text-slate-900 text-xs sm:text-sm">จัดการกติกาทั้งหมด</h3>
-            <div id="disciplineAllRulesList" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
-          </div>
+
+        <div class="card-surface p-4 space-y-2.5">
+          <h3 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i>
+            <span>สมุดทบทวนสาเหตุข้อที่พลาด</span>
+          </h3>
+          <div id="disciplineFailureReflectionList" class="space-y-2 max-h-72 overflow-y-auto"></div>
         </div>
       </div>
     </section>
@@ -3697,43 +3717,129 @@
       var v = document.getElementById('disciplineDatePicker').value;
       if (v) { selectedDisciplineDate = v; renderDisciplineView(); }
     }
+    function onDisciplineDaySelectChange() {
+      var v = document.getElementById('disciplineDaySelect').value;
+      if (v) { selectedDisciplineDate = v; renderDisciplineView(); }
+    }
+    function onDisciplineSlotSelectChange() {
+      selectedDisciplineSlotFilter = document.getElementById('disciplineSlotSelect').value || 'all';
+      renderDisciplineView();
+    }
     function setDisciplineSlotFilter(s) { selectedDisciplineSlotFilter = s; renderDisciplineView(); }
+    function toggleDisciplineManagePanel() {
+      var el = document.getElementById('disciplineManagePanel');
+      if (el) {
+        el.classList.toggle('hidden');
+        if (!el.classList.contains('hidden') && el.scrollIntoView) {
+          el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    }
+
+    function cleanDiscTitleForDisplay(title) {
+      return String(title || '').replace(/\s*\((เช้า|เย็น|ค่ำ|ก่อนนอน)\)\s*$/g, '').trim();
+    }
+
+    function getDiscRuleSortWeight(r) {
+      var t = String(r.title || '');
+      if (t.indexOf('ตื่น') !== -1) return 10;
+      if (t.indexOf('08:30') !== -1 || t.indexOf('ทำงาน') !== -1) return 20;
+      if (t.indexOf('19:00') !== -1 || t.indexOf('ถึงบ้าน') !== -1) return 30;
+      if (t.indexOf('ทำอาหาร') !== -1) return 40;
+      if (t.indexOf('ออกกำลังกาย') !== -1) return 50;
+      if (t.indexOf('จดรายจ่าย') !== -1) return 60;
+      if (t.indexOf('อ่านหนังสือ') !== -1) return 70;
+      if (t.indexOf('เข้านอน') !== -1 || t.indexOf('23:30') !== -1) return 80;
+      if (t.indexOf('กวาดบ้าน') !== -1) return 90;
+      return 95;
+    }
+
+    function summarizeSpecialTasksForDate(ymd) {
+      var specials = [];
+      (state.disciplineRules || []).forEach(function(r) {
+        if (!doesDisciplineApplyOnDate(r, ymd)) return;
+        if (r.freqType === 'weekly' || r.freqType === 'biweekly' || r.freqType === 'once') {
+          var shortName = String(r.title || '').replace(/\s*\(.*\)\s*/g, '').trim();
+          if (shortName && specials.indexOf(shortName) === -1) specials.push(shortName);
+        }
+      });
+      return specials.length ? (' · ' + specials.slice(0, 2).join(', ')) : '';
+    }
 
     function renderDisciplineView() {
       document.getElementById('disciplineDatePicker').value = selectedDisciplineDate;
 
-      // Render 7 Weekday Quick Buttons for the selected week
-      var monKey = getIsoWeekKey(selectedDisciplineDate);
-      var mp = monKey.split('-');
-      var wHtml = '';
-      for (var i = 0; i < 7; i++) {
-        var dt = new Date(Number(mp[0]), Number(mp[1]) - 1, Number(mp[2]) + i);
-        var ymd = toLocalYmd(dt);
-        var isSel = ymd === selectedDisciplineDate;
-        var isToday = ymd === TODAY_YMD;
-        wHtml += '<button type="button" onclick="setDisciplineDateDirect(\'' + ymd + '\')" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold transition ' +
-          (isSel ? 'pill-active' : (isToday ? 'border-teal-500 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100')) + '">' +
-          THAI_DOW_SHORT[dt.getDay()] + ' ' + dt.getDate() + '</button>';
+      var isViewingToday = selectedDisciplineDate === TODAY_YMD;
+      var badgeEl = document.getElementById('discTodayBadge');
+      var backBtn = document.getElementById('discBackTodayBtn');
+      if (badgeEl) {
+        if (isViewingToday) {
+          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-teal-700 text-white';
+          badgeEl.textContent = 'วันนี้';
+        } else {
+          var diffD = diffDaysYmd(TODAY_YMD, selectedDisciplineDate);
+          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300';
+          badgeEl.textContent = diffD === 1 ? 'พรุ่งนี้' : (diffD === -1 ? 'เมื่อวาน' : ('ดูล่วงหน้า/ย้อนหลัง'));
+        }
       }
-      document.getElementById('disciplineWeekDayBtns').innerHTML = wHtml;
-
-      // Render Time-Slot Filter Buttons
-      var allTodays = (state.disciplineRules || []).filter(function(r) { return doesDisciplineApplyOnDate(r, selectedDisciplineDate); });
-      var sBtns = [{ id: 'all', label: 'ทั้งหมด (' + allTodays.length + ')' }];
-      DISC_SLOTS.forEach(function(sl) {
-        var c = allTodays.filter(function(r) { return (r.category || '') === sl; }).length;
-        if (c > 0) sBtns.push({ id: sl, label: sl + ' (' + c + ')' });
-      });
-      var sHtml = '';
-      sBtns.forEach(function(b) {
-        sHtml += '<button type="button" onclick="setDisciplineSlotFilter(\'' + escapeHtml(b.id) + '\')" class="px-3 py-1.5 rounded-xl border text-xs font-bold ' +
-          (selectedDisciplineSlotFilter === b.id ? 'pill-sub-active' : 'bg-slate-50 border-slate-200 text-slate-700') + '">' + escapeHtml(b.label) + '</button>';
-      });
-      document.getElementById('disciplineSlotBtns').innerHTML = sHtml;
+      if (backBtn) backBtn.classList.toggle('hidden', isViewingToday);
 
       var p = selectedDisciplineDate.split('-');
       var selDt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-      document.getElementById('discDayTitle').textContent = 'วัน' + THAI_DOW[selDt.getDay()] + 'ที่ ' + formatThaiDate(selectedDisciplineDate);
+      document.getElementById('discDayTitle').textContent =
+        (isViewingToday ? 'วันนี้ต้องทำอะไรบ้าง · ' : 'ตารางสิ่งที่ต้องทำ · ') +
+        'วัน' + THAI_DOW[selDt.getDay()] + 'ที่ ' + formatThaiDate(selectedDisciplineDate);
+
+      // Populate Day Filter Dropdown (Today first, Tomorrow, and full 14-day window around today + custom selected date)
+      var daySel = document.getElementById('disciplineDaySelect');
+      if (daySel) {
+        var tp = TODAY_YMD.split('-');
+        var candidateYmds = [];
+        for (var dOff = -2; dOff <= 11; dOff++) {
+          candidateYmds.push(toLocalYmd(new Date(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2]) + dOff)));
+        }
+        if (candidateYmds.indexOf(selectedDisciplineDate) === -1) {
+          candidateYmds.unshift(selectedDisciplineDate);
+        }
+        var dOpts = '';
+        candidateYmds.forEach(function(ymd) {
+          var yp = ymd.split('-');
+          var yDt = new Date(Number(yp[0]), Number(yp[1]) - 1, Number(yp[2]));
+          var cnt = (state.disciplineRules || []).filter(function(r) { return doesDisciplineApplyOnDate(r, ymd); }).length;
+          var prefix = ymd === TODAY_YMD ? '★ วันนี้ — ' : (diffDaysYmd(TODAY_YMD, ymd) === 1 ? 'พรุ่งนี้ — ' : (diffDaysYmd(TODAY_YMD, ymd) === -1 ? 'เมื่อวาน — ' : ''));
+          var specialHint = summarizeSpecialTasksForDate(ymd);
+          var lbl = prefix + 'วัน' + THAI_DOW[yDt.getDay()] + 'ที่ ' + formatThaiDate(ymd) + ' (' + cnt + ' ข้อ' + specialHint + ')';
+          dOpts += '<option value="' + ymd + '"' + (ymd === selectedDisciplineDate ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
+        });
+        daySel.innerHTML = dOpts;
+      }
+
+      // Compute all tasks active on selectedDisciplineDate
+      var allTodays = (state.disciplineRules || []).filter(function(r) {
+        return doesDisciplineApplyOnDate(r, selectedDisciplineDate);
+      });
+
+      // Populate Time-Slot Dropdown
+      var slotSel = document.getElementById('disciplineSlotSelect');
+      if (slotSel) {
+        var slotMeta = [
+          { id: 'all', label: 'ทุกช่วงเวลา (' + allTodays.length + ' ข้อ)' },
+          { id: 'เช้า', label: '🌅 ช่วงเช้า' },
+          { id: 'กลางวัน-เย็น', label: '☀️ กลางวัน – เย็น' },
+          { id: 'ค่ำ/ก่อนนอน', label: '🌙 ค่ำ / ก่อนนอน' },
+          { id: 'งานบ้านตามรอบ', label: '🏠 งานบ้านวันนี้' }
+        ];
+        var slHtml = '';
+        slotMeta.forEach(function(sm) {
+          if (sm.id !== 'all') {
+            var c = allTodays.filter(function(r) { return (r.category || '') === sm.id; }).length;
+            if (c === 0 && selectedDisciplineSlotFilter !== sm.id) return;
+            sm.label += ' (' + c + ')';
+          }
+          slHtml += '<option value="' + escapeHtml(sm.id) + '"' + (selectedDisciplineSlotFilter === sm.id ? ' selected' : '') + '>' + escapeHtml(sm.label) + '</option>';
+        });
+        slotSel.innerHTML = slHtml;
+      }
 
       var doneCount = 0;
       allTodays.forEach(function(r) {
@@ -3741,41 +3847,95 @@
         if (lg && lg.status === 'done') doneCount++;
       });
       var pct = allTodays.length ? Math.round((doneCount * 100) / allTodays.length) : 0;
-      document.getElementById('discProgressLabel').textContent = 'สำเร็จ ' + doneCount + ' / ' + allTodays.length + ' (' + pct + '%)';
+      document.getElementById('discProgressLabel').textContent = 'สำเร็จ ' + doneCount + ' / ' + allTodays.length + ' ข้อ (' + pct + '%)';
       document.getElementById('discProgressBar').style.width = pct + '%';
 
-      var slotOrderMap = { 'เช้า': 1, 'กลางวัน-เย็น': 2, 'ค่ำ/ก่อนนอน': 3, 'งานบ้านตามรอบ': 4 };
-      var shownRules = allTodays.filter(function(r) {
-        return selectedDisciplineSlotFilter === 'all' || (r.category || '') === selectedDisciplineSlotFilter;
-      }).slice().sort(function(a, b) {
-        var oa = slotOrderMap[a.category] || 9;
-        var ob = slotOrderMap[b.category] || 9;
-        return oa - ob;
-      });
+      // Group today's tasks cleanly into 4 chronological timeline sections!
+      var sectionDefs = [
+        { key: 'เช้า', icon: '🌅', title: 'ช่วงเช้า (ตื่นนอน & เริ่มต้นวัน)', headerBg: 'bg-amber-50/80 border-amber-200 text-amber-950' },
+        { key: 'กลางวัน-เย็น', icon: '☀️', title: 'ช่วงกลางวัน – เย็น (ทำงาน อาหาร & ออกกำลังกาย)', headerBg: 'bg-sky-50/80 border-sky-200 text-sky-950' },
+        { key: 'ค่ำ/ก่อนนอน', icon: '🌙', title: 'ช่วงค่ำ – ก่อนนอน (สรุปวัน & พักผ่อน)', headerBg: 'bg-indigo-50/80 border-indigo-200 text-indigo-950' },
+        { key: 'งานบ้านตามรอบ', icon: '🏠', title: 'งานบ้านที่ต้องทำวันนี้', headerBg: 'bg-emerald-50/80 border-emerald-200 text-emerald-950' }
+      ];
 
-      var listHtml = '';
-      shownRules.forEach(function(r) {
-        var key = r.id + '__' + selectedDisciplineDate;
-        var log = state.disciplineLogs[key] || { status: 'pending', failReason: '' };
-        var cls = log.status === 'done' ? 'border-emerald-300 bg-emerald-50/50' : (log.status === 'failed' ? 'border-rose-300 bg-rose-50/50' : '');
-        listHtml += '<div class="card-surface p-3.5 ' + cls + ' flex flex-col justify-between gap-2.5">' +
-          '<div>' +
-            '<div class="flex items-center gap-1.5 flex-wrap">' +
-              '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-teal-100 text-teal-800">' + escapeHtml(r.category || 'ทั่วไป') + '</span>' +
-              '<span class="text-[11px] text-slate-500">' + escapeHtml(describeRuleFrequency(r)) + '</span>' +
+      var stepNo = 1;
+      var sectionsHtml = '';
+      sectionDefs.forEach(function(sec) {
+        if (selectedDisciplineSlotFilter !== 'all' && selectedDisciplineSlotFilter !== sec.key) return;
+        var secRules = allTodays.filter(function(r) {
+          var cat = r.category || 'กลางวัน-เย็น';
+          if (DISC_SLOTS.indexOf(cat) === -1) return sec.key === 'กลางวัน-เย็น';
+          return cat === sec.key;
+        }).slice().sort(function(a, b) {
+          return getDiscRuleSortWeight(a) - getDiscRuleSortWeight(b);
+        });
+
+        if (!secRules.length) return;
+
+        var secDone = secRules.filter(function(r) {
+          var lg = state.disciplineLogs[r.id + '__' + selectedDisciplineDate];
+          return lg && lg.status === 'done';
+        }).length;
+
+        var rowsHtml = '';
+        secRules.forEach(function(r) {
+          var key = r.id + '__' + selectedDisciplineDate;
+          var log = state.disciplineLogs[key] || { status: 'pending', failReason: '' };
+          var isDone = log.status === 'done';
+          var isFail = log.status === 'failed';
+
+          var specialTag = '';
+          if (r.freqType === 'weekdays') {
+            specialTag = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">จันทร์–ศุกร์</span>';
+          } else if (r.freqType === 'weekly' || r.freqType === 'biweekly' || r.freqType === 'once') {
+            specialTag = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">' + escapeHtml(describeRuleFrequency(r)) + '</span>';
+          }
+
+          var rowCls = isDone
+            ? 'bg-emerald-50/70 border-emerald-300'
+            : (isFail ? 'bg-rose-50/70 border-rose-300' : 'bg-white border-slate-200 hover:border-teal-400');
+
+          rowsHtml += '<div class="p-3 rounded-xl border ' + rowCls + ' flex items-center justify-between gap-3 transition">' +
+            '<div class="flex items-start gap-3 min-w-0 flex-1">' +
+              '<button type="button" onclick="markDisciplineDone(\'' + escapeHtml(r.id) + '\')" class="mt-0.5 w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-extrabold shrink-0 transition ' +
+                (isDone ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white text-slate-400 hover:border-teal-600 hover:text-teal-700') + '" title="แตะเพื่อติ๊กสำเร็จ">' +
+                (isDone ? '✓' : stepNo) +
+              '</button>' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<button type="button" onclick="markDisciplineDone(\'' + escapeHtml(r.id) + '\')" class="text-left font-bold text-sm sm:text-base ' + (isDone ? 'line-through text-slate-400' : 'text-slate-900') + '">' +
+                    escapeHtml(cleanDiscTitleForDisplay(r.title)) +
+                  '</button>' +
+                  specialTag +
+                '</div>' +
+                (isFail && log.failReason ? '<p class="text-xs text-rose-700 font-semibold mt-0.5">✕ พลาดเพราะ: ' + escapeHtml(log.failReason) + '</p>' : '') +
+              '</div>' +
             '</div>' +
-            '<p class="font-bold text-sm text-slate-900 mt-1.5">' + escapeHtml(r.title) + '</p>' +
-            (log.status === 'failed' && log.failReason ? '<p class="text-xs text-rose-700 font-semibold mt-1">ไม่สำเร็จเพราะ: ' + escapeHtml(log.failReason) + '</p>' : '') +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" onclick="markDisciplineDone(\'' + escapeHtml(r.id) + '\')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ' +
+                (isDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-900') + '">' +
+                (isDone ? '✓ ทำแล้ว' : '✓ สำเร็จ') +
+              '</button>' +
+              '<button type="button" onclick="openFailReasonPrompt(\'' + escapeHtml(r.id) + '\')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ' +
+                (isFail ? 'bg-rose-600 text-white' : 'bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-800') + '" title="บันทึกว่าทำไม่สำเร็จ">' +
+                '✕' +
+              '</button>' +
+            '</div>' +
+          '</div>';
+          stepNo++;
+        });
+
+        sectionsHtml += '<div class="card-surface overflow-hidden">' +
+          '<div class="px-4 py-2.5 border-b flex items-center justify-between ' + sec.headerBg + '">' +
+            '<span class="text-xs sm:text-sm font-extrabold">' + sec.icon + ' ' + escapeHtml(sec.title) + '</span>' +
+            '<span class="text-xs font-bold opacity-80">' + secDone + ' / ' + secRules.length + ' ข้อ</span>' +
           '</div>' +
-          '<div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">' +
-            '<button type="button" onclick="markDisciplineDone(\'' + escapeHtml(r.id) + '\')" class="py-1.5 rounded-xl text-xs font-bold ' +
-              (log.status === 'done' ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-emerald-100 text-slate-700') + '">✓ สำเร็จ</button>' +
-            '<button type="button" onclick="openFailReasonPrompt(\'' + escapeHtml(r.id) + '\')" class="py-1.5 rounded-xl text-xs font-bold ' +
-              (log.status === 'failed' ? 'bg-rose-600 text-white' : 'bg-slate-100 hover:bg-rose-100 text-slate-700') + '">✕ ไม่สำเร็จ</button>' +
-          '</div>' +
+          '<div class="p-3 space-y-2">' + rowsHtml + '</div>' +
         '</div>';
       });
-      document.getElementById('disciplineChecklistContainer').innerHTML = listHtml || '<div class="col-span-full card-surface p-6 text-center text-slate-500 text-sm">ไม่มีรายการในช่วงเวลานี้</div>';
+
+      document.getElementById('disciplineChecklistContainer').innerHTML = sectionsHtml ||
+        '<div class="card-surface p-6 text-center text-slate-500 text-sm">ไม่มีรายการที่ต้องทำในช่วงเวลานี้ของวันที่เลือก</div>';
 
       var failLogs = Object.keys(state.disciplineLogs || {}).map(function(k) { return state.disciplineLogs[k]; })
         .filter(function(l) { return l && l.status === 'failed'; }).sort(function(a, b) { return (b.date || '').localeCompare(a.date || ''); });
