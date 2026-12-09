@@ -767,7 +767,7 @@
       </div>
 
       <div>
-        <label for="txReceiptInput" class="block text-xs font-bold text-slate-700 mb-1">แนบรูปใบเสร็จ (อัปโหลดเข้า Google Drive อัตโนมัติ)</label>
+        <label for="txReceiptInput" class="block text-xs font-bold text-slate-700 mb-1">แนบรูปสลิป / ใบเสร็จ (อัปโหลดเข้า Google Drive อัตโนมัติ)</label>
         <input type="file" id="txReceiptInput" accept="image/*" onchange="previewTxReceipt(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700" />
         <div id="txReceiptPreviewWrap" class="hidden mt-2">
           <img id="txReceiptPreviewImg" src="" alt="ตัวอย่างใบเสร็จ" class="h-20 rounded-lg border border-slate-200 object-cover" />
@@ -900,27 +900,17 @@
           <input type="date" id="maintDoneDateInput" onchange="updateMaintDoneNextPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
         </div>
         <div>
-          <label for="maintDoneCostInput" class="block text-xs font-bold text-slate-700 mb-1">ค่าใช้จ่ายรอบนี้ (บาท)</label>
-          <input type="text" id="maintDoneCostInput" inputmode="none" autocomplete="off" oninput="sanitizeDecimalInput(this)" onfocus="openDialpad('maintDoneCostInput', 'maintDoneCostDialpad')" onclick="openDialpad('maintDoneCostInput', 'maintDoneCostDialpad')" placeholder="แตะกดตัวเลข (เว้นว่างได้)" class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-teal-50/30 text-sm font-bold" />
+          <label for="maintDoneShopInput" class="block text-xs font-bold text-slate-700 mb-1">เลขไมล์ / ร้านซ่อม / ศูนย์บริการ (ถ้ามี)</label>
+          <input type="text" id="maintDoneShopInput" placeholder="เช่น เลขไมล์ 18,500 กม. หรือ ร้านซ่อม" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
       </div>
-      <div id="maintDoneCostDialpad" class="hidden"></div>
-
-      <div>
-        <label for="maintDoneShopInput" class="block text-xs font-bold text-slate-700 mb-1">เลขไมล์ / ร้านซ่อม / ศูนย์บริการ (ถ้ามี)</label>
-        <input type="text" id="maintDoneShopInput" placeholder="เช่น เลขไมล์ 18,500 กม. หรือ ร้านซ่อมแถวบ้าน" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-      </div>
-
-      <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-        <input type="checkbox" id="maintDoneSyncLedgerCheck" class="rounded text-teal-700" />
-        <span>บันทึกยอดค่าใช้จ่ายรอบนี้เข้าหน้า "2. รับ-จ่าย" ให้อัตโนมัติด้วย</span>
-      </label>
 
       <div id="maintDoneNextPreviewBanner" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 font-semibold"></div>
 
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeModal('maintDoneModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">ยกเลิก</button>
-        <button type="button" onclick="confirmMaintenanceDone()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold">บันทึกสิ่งที่ทำ & ซิงค์ทันที</button>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('maintDoneModal')" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">ยกเลิก</button>
+        <button type="button" onclick="confirmMaintenanceDone(false)" class="px-3.5 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold">บันทึกเฉพาะประวัติ</button>
+        <button type="button" onclick="confirmMaintenanceDone(true)" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm">บันทึก & ไปใส่ราคา/แนบสลิป →</button>
       </div>
     </div>
   </div>
@@ -1645,8 +1635,7 @@
     var DIALPAD_PAIRS = [
       ['txAmountInput', 'txAmountDialpad'],
       ['payAmountInput', 'payAmountDialpad'],
-      ['maintCostInput', 'maintCostDialpad'],
-      ['maintDoneCostInput', 'maintDoneCostDialpad']
+      ['maintCostInput', 'maintCostDialpad']
     ];
 
     function sanitizeDecimalInput(el) {
@@ -2522,7 +2511,10 @@
       document.getElementById('txAmountInput').focus();
     }
 
+    var pendingMaintExpenseLink = null;
+
     function openTxModal() {
+      pendingMaintExpenseLink = null;
       document.getElementById('txEditId').value = '';
       document.getElementById('txTypeInput').value = 'expense';
       document.getElementById('txCategoryInput').value = (selectedLedgerCat && selectedLedgerCat !== 'all') ? selectedLedgerCat : 'ค่าไฟฟ้า';
@@ -2556,6 +2548,7 @@
     }
 
     function editTransaction(id) {
+      pendingMaintExpenseLink = null;
       var tx = state.transactions.find(function(x) { return x.id === id; });
       if (!tx) return;
       if (tx.type === 'income' && hideIncomeAmounts) {
@@ -2600,6 +2593,26 @@
       };
       if (editId) state.transactions = state.transactions.map(function(x) { return x.id === editId ? obj : x; });
       else state.transactions.unshift(obj);
+
+      // Link actual paid price back onto the Maintenance service log card automatically!
+      if (!editId && pendingMaintExpenseLink && pendingMaintExpenseLink.maintId) {
+        var linkId = pendingMaintExpenseLink.maintId;
+        var linkDate = pendingMaintExpenseLink.doneDate;
+        state.maintenance = (state.maintenance || []).map(function(m) {
+          if (m.id !== linkId) return m;
+          var parsed = parseMaintNote(m.note);
+          parsed.logs.forEach(function(lg) {
+            if (lg.date === linkDate) lg.cost = amount;
+          });
+          return Object.assign({}, m, {
+            cost: amount,
+            note: serializeMaintNote(parsed.baseNote, parsed.logs),
+            updatedAt: TODAY_YMD
+          });
+        });
+        pendingMaintExpenseLink = null;
+      }
+
       persistState(true);
       closeModal('txModal');
       renderLedgerView();
@@ -2897,6 +2910,70 @@
       }
     }
 
+    var maintDoneExistingCost = 0;
+
+    function deriveLedgerTopicFromMaint(m) {
+      var t = String((m && m.title) || '').trim();
+      var cat = String((m && m.category) || '').trim();
+      var isMoto = cat === 'รถมอเตอร์ไซค์' || /มอเตอร์ไซค์|มอไซ|จักรยานยนต์/.test(t);
+      var isCar = cat === 'รถยนต์' || /รถยนต์/.test(t);
+
+      if (/พ\.ร\.บ\.|พรบ|ภาษี|ทะเบียน/.test(t)) {
+        if (isMoto) return 'ต่อภาษี / พ.ร.บ. มอเตอร์ไซค์';
+        if (isCar || /รถ/.test(t)) return 'ต่อภาษี / พ.ร.บ. รถยนต์';
+        return 'ต่อภาษี / พ.ร.บ.';
+      }
+      if (/ใบขับขี่/.test(t)) {
+        if (isMoto) return 'ต่อใบขับขี่มอเตอร์ไซค์';
+        if (isCar) return 'ต่อใบขับขี่รถยนต์';
+        return 'ต่อใบขับขี่';
+      }
+      if (isMoto) return 'บำรุงรักษามอเตอร์ไซค์';
+      if (isCar) return 'บำรุงรักษารถยนต์';
+      return t || 'ค่าดูแลรักษา';
+    }
+
+    function deriveLedgerCategoryFromMaint(m) {
+      var t = String((m && m.title) || '');
+      var cat = String((m && m.category) || '');
+      if (cat === 'รถยนต์' || cat === 'รถมอเตอร์ไซค์' || cat === 'ใบขับขี่/เอกสาร' || /รถ|มอเตอร์ไซค์|มอไซ|พ\.ร\.บ\.|พรบ|ภาษี|ทะเบียน|ใบขับขี่/.test(t)) {
+        return 'ดูแลรถยนต์/มอเตอร์ไซค์';
+      }
+      return 'ซื้อของใช้ภายในบ้าน';
+    }
+
+    function openTxModalFromMaintenance(m, doneDate, items, shopVal) {
+      var topic = deriveLedgerTopicFromMaint(m);
+      var cat = deriveLedgerCategoryFromMaint(m);
+      registerNewLedgerCategory(cat, 'expense');
+
+      selectedLedgerType = 'expense';
+      selectedLedgerCat = 'all';
+      selectedLedgerItem = 'all';
+      switchTab('ledger');
+
+      pendingMaintExpenseLink = { maintId: m.id, doneDate: doneDate };
+      document.getElementById('txEditId').value = '';
+      document.getElementById('txTypeInput').value = 'expense';
+      document.getElementById('txCategoryInput').value = cat;
+      document.getElementById('inlineNewCatBox').classList.add('hidden');
+      document.getElementById('txDateInput').value = doneDate || TODAY_YMD;
+      document.getElementById('txItemNameInput').value = topic;
+      document.getElementById('txAmountInput').value = '';
+      var noteSummary = (shopVal ? (shopVal + ' · ') : '') + (items || []).join(', ');
+      document.getElementById('txNoteInput').value = noteSummary;
+      document.getElementById('txReceiptInput').value = '';
+      pendingTxReceiptBase64 = '';
+      pendingTxReceiptName = '';
+      document.getElementById('txReceiptPreviewWrap').classList.add('hidden');
+
+      renderTxModalButtons();
+      closeAllDialpads();
+      document.getElementById('txModal').classList.remove('hidden');
+      openDialpad('txAmountInput', 'txAmountDialpad');
+      document.getElementById('txAmountInput').focus();
+    }
+
     function openMaintDoneModal(id, editLogDate) {
       var m = state.maintenance.find(function(x) { return x.id === id; });
       if (!m) return;
@@ -2906,17 +2983,16 @@
 
       var targetDate = editLogDate || TODAY_YMD;
       document.getElementById('maintDoneDateInput').value = targetDate;
-      document.getElementById('maintDoneSyncLedgerCheck').checked = false;
 
       var parsed = parseMaintNote(m.note);
       var existingLog = parsed.logs.find(function(l) { return l.date === targetDate; });
       if (existingLog && existingLog.items.length) {
         maintDoneDraftRows = existingLog.items.slice();
-        document.getElementById('maintDoneCostInput').value = existingLog.cost ? String(existingLog.cost) : '';
+        maintDoneExistingCost = existingLog.cost || 0;
         document.getElementById('maintDoneShopInput').value = existingLog.shop || '';
       } else {
         maintDoneDraftRows = ['', '', ''];
-        document.getElementById('maintDoneCostInput').value = m.cost ? String(m.cost) : '';
+        maintDoneExistingCost = 0;
         document.getElementById('maintDoneShopInput').value = '';
       }
 
@@ -2943,13 +3019,14 @@
       if (!m) return;
       var doneDate = document.getElementById('maintDoneDateInput').value || TODAY_YMD;
       var nextD = addMonthsToYmd(doneDate, m.intervalMonths || 6);
+      var topic = deriveLedgerTopicFromMaint(m);
       var banner = document.getElementById('maintDoneNextPreviewBanner');
       if (banner) {
-        banner.innerHTML = '📅 บันทึกแล้วจะตั้งวันนัดรอบถัดไป (+' + (m.intervalMonths || 6) + ' เดือน) เป็นวันที่ <strong>' + formatThaiDate(nextD) + '</strong> และอัปเดตรายละเอียดเป็นข้อๆ ลงใน <strong>Google Sheet & Google Calendar</strong> อัตโนมัติ';
+        banner.innerHTML = '📅 นัดรอบถัดไป (+' + (m.intervalMonths || 6) + ' เดือน): <strong>' + formatThaiDate(nextD) + '</strong> (ลง Calendar อัตโนมัติ) · พอกดบันทึกจะพาไปหน้า <strong>2. รับ-จ่าย</strong> หัวข้อ <strong>"' + escapeHtml(topic) + '"</strong> เพื่อใส่ราคาและแนบสลิปทันที';
       }
     }
 
-    function confirmMaintenanceDone() {
+    function confirmMaintenanceDone(redirectToLedger) {
       syncMaintDoneDomToDraft();
       var items = maintDoneDraftRows.map(function(s) { return String(s || '').trim(); }).filter(Boolean);
       if (!items.length) {
@@ -2962,55 +3039,45 @@
       if (!m) return;
 
       var doneDate = document.getElementById('maintDoneDateInput').value || TODAY_YMD;
-      var costVal = parseFloat(document.getElementById('maintDoneCostInput').value) || 0;
       var shopVal = document.getElementById('maintDoneShopInput').value.trim();
 
       var parsed = parseMaintNote(m.note);
+      var prevSameDay = parsed.logs.find(function(l) { return l.date === doneDate; });
+      var preservedCost = prevSameDay ? (prevSameDay.cost || 0) : (maintDoneExistingCost || 0);
       var otherLogs = parsed.logs.filter(function(l) { return l.date !== doneDate; });
-      otherLogs.unshift({ date: doneDate, cost: costVal, shop: shopVal, items: items });
+      otherLogs.unshift({ date: doneDate, cost: preservedCost, shop: shopVal, items: items });
       otherLogs.sort(function(a, b) { return (b.date || '').localeCompare(a.date || ''); });
 
       var newestDone = otherLogs[0].date || doneDate;
       var nextD = addMonthsToYmd(newestDone, m.intervalMonths || 6);
       var serializedNote = serializeMaintNote(parsed.baseNote, otherLogs);
 
+      var updatedObj = null;
       state.maintenance = state.maintenance.map(function(item) {
         if (item.id === id) {
-          return Object.assign({}, item, {
+          updatedObj = Object.assign({}, item, {
             lastDoneDate: newestDone,
             nextDueDate: nextD,
-            cost: costVal > 0 ? costVal : item.cost,
             note: serializedNote,
             calendarNeedsUpdate: true,
             updatedAt: TODAY_YMD
           });
+          return updatedObj;
         }
         return item;
       });
-
-      if (document.getElementById('maintDoneSyncLedgerCheck').checked && costVal > 0) {
-        var ledgerCat = (m.category === 'รถยนต์' || m.category === 'รถมอเตอร์ไซค์') ? 'ดูแลรถยนต์/มอเตอร์ไซค์' : 'ซื้อของใช้ภายในบ้าน';
-        registerNewLedgerCategory(ledgerCat, 'expense');
-        state.transactions.unshift({
-          id: 'TX-' + Date.now(),
-          date: doneDate,
-          type: 'expense',
-          category: ledgerCat,
-          itemName: m.title,
-          amount: costVal,
-          note: (shopVal ? (shopVal + ' · ') : '') + items.join(', '),
-          receiptData: '',
-          receiptFileName: '',
-          receiptDriveUrl: '',
-          createdAt: TODAY_YMD
-        });
-      }
 
       persistState(true);
       closeModal('maintDoneModal');
       renderMaintenanceView();
       renderDashboard();
-      showToast('บันทึกรายการที่ทำ ' + items.length + ' ข้อ & ซิงค์ลง Sheet + Calendar เรียบร้อย ✓');
+
+      if (redirectToLedger !== false && updatedObj) {
+        openTxModalFromMaintenance(updatedObj, doneDate, items, shopVal);
+        showToast('บันทึกประวัติแล้ว — กรอกราคาและแนบสลิปต่อได้เลย ✓');
+      } else {
+        showToast('บันทึกประวัติ ' + items.length + ' ข้อ & ซิงค์ลง Sheet + Calendar เรียบร้อย ✓');
+      }
     }
 
     function renderMaintModalCatBtns() {
