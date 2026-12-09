@@ -864,6 +864,67 @@
     </div>
   </div>
 
+  <!-- Modal 3B: Record Completed Maintenance Round (Item-by-Item Numbered List!) -->
+  <div id="maintDoneModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[92vh] overflow-y-auto space-y-3.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="maintDoneCatBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800">บันทึกการดูแล</span>
+          <h3 id="maintDoneModalTitle" class="text-base sm:text-lg font-bold text-slate-900 mt-1">บันทึกรายละเอียดที่ทำรอบนี้</h3>
+        </div>
+        <button type="button" onclick="closeModal('maintDoneModal')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="hidden" id="maintDoneIdInput" />
+
+      <!-- Quick-add common service chips -->
+      <div id="maintDoneQuickChipsWrap" class="space-y-1.5">
+        <p class="text-[11px] font-bold text-teal-800">แตะเพิ่มรายการยอดฮิตเข้าข้อถัดไปด่วน (หรือพิมพ์เองด้านล่าง):</p>
+        <div id="maintDoneQuickChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Numbered Item-by-Item Inputs -->
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs sm:text-sm font-bold text-slate-900">รอบนี้ทำอะไรไปบ้าง (พิมพ์แยกเป็นข้อๆ) *</label>
+          <span class="text-[11px] text-slate-500">กด Enter เพื่อขึ้นข้อถัดไป</span>
+        </div>
+        <div id="maintDoneItemsContainer" class="space-y-2"></div>
+        <button type="button" onclick="addMaintDoneRow('', true)" class="w-full py-2 rounded-xl border-2 border-dashed border-teal-300 bg-white hover:bg-teal-50 text-teal-800 text-xs font-bold transition">
+          + เพิ่มข้อถัดไป
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label for="maintDoneDateInput" class="block text-xs font-bold text-slate-700 mb-1">วันที่ทำ</label>
+          <input type="date" id="maintDoneDateInput" onchange="updateMaintDoneNextPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+        </div>
+        <div>
+          <label for="maintDoneCostInput" class="block text-xs font-bold text-slate-700 mb-1">ค่าใช้จ่ายรอบนี้ (บาท)</label>
+          <input type="text" id="maintDoneCostInput" inputmode="none" autocomplete="off" oninput="sanitizeDecimalInput(this)" onfocus="openDialpad('maintDoneCostInput', 'maintDoneCostDialpad')" onclick="openDialpad('maintDoneCostInput', 'maintDoneCostDialpad')" placeholder="แตะกดตัวเลข (เว้นว่างได้)" class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-teal-50/30 text-sm font-bold" />
+        </div>
+      </div>
+      <div id="maintDoneCostDialpad" class="hidden"></div>
+
+      <div>
+        <label for="maintDoneShopInput" class="block text-xs font-bold text-slate-700 mb-1">เลขไมล์ / ร้านซ่อม / ศูนย์บริการ (ถ้ามี)</label>
+        <input type="text" id="maintDoneShopInput" placeholder="เช่น เลขไมล์ 18,500 กม. หรือ ร้านซ่อมแถวบ้าน" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+        <input type="checkbox" id="maintDoneSyncLedgerCheck" class="rounded text-teal-700" />
+        <span>บันทึกยอดค่าใช้จ่ายรอบนี้เข้าหน้า "2. รับ-จ่าย" ให้อัตโนมัติด้วย</span>
+      </label>
+
+      <div id="maintDoneNextPreviewBanner" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 font-semibold"></div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('maintDoneModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">ยกเลิก</button>
+        <button type="button" onclick="confirmMaintenanceDone()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold">บันทึกสิ่งที่ทำ & ซิงค์ทันที</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal 4: Add Discipline Rule (With Button Selectors!) -->
   <div id="disciplineRuleModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[92vh] overflow-y-auto space-y-3.5">
@@ -1447,7 +1508,7 @@
         paymentStatuses: {},
         transactions: [],
         maintenance: [
-          { id: 'CARE-01', title: 'เช็กระยะมอเตอร์ไซค์ (นมค.+เฟืองท้าย)', category: 'รถมอเตอร์ไซค์', lastDoneDate: '2026-07-24', intervalMonths: 4, nextDueDate: '2026-11-24', cost: 450, note: 'ถ่ายน้ำมันเครื่อง + เฟืองท้าย', calendarEventId: '' },
+          { id: 'CARE-01', title: 'เช็กระยะมอเตอร์ไซค์ (นมค.+เฟืองท้าย)', category: 'รถมอเตอร์ไซค์', lastDoneDate: '2026-12-09', intervalMonths: 4, nextDueDate: '2027-04-09', cost: 450, note: '[รอบวันที่ 2026-12-09 | 450 ฿]\n1. ซ่อมเบาะปิดไม่ได้\n2. ถ่ายน้ำมันเครื่อง\n3. ถ่ายน้ำมันเฟืองท้าย\n\nหมายเหตุประจำรายการ: ถ่ายน้ำมันเครื่อง + เฟืองท้าย', calendarEventId: '' },
           { id: 'CARE-02', title: 'เช็กระยะรถยนต์รอบ 6 เดือน', category: 'รถยนต์', lastDoneDate: '2026-09-24', intervalMonths: 6, nextDueDate: '2027-03-24', cost: 3200, note: 'เช็กระยะตามรอบ 6 เดือน', calendarEventId: '' },
           { id: 'CARE-03', title: 'สลับยางและถ่วงล้อ 4 ล้อ', category: 'รถยนต์', lastDoneDate: '2026-05-20', intervalMonths: 6, nextDueDate: '2026-11-20', cost: 500, note: 'สลับยางถ่วงล้อทุก 6 เดือน', calendarEventId: '' },
           { id: 'CARE-07', title: 'ต่อใบขับขี่รถยนต์ส่วนบุคคล (รอบ 5 ปี)', category: 'ใบขับขี่/เอกสาร', lastDoneDate: '2022-05-15', intervalMonths: 60, nextDueDate: '2027-05-15', cost: 505, note: 'DLT e-Learning', calendarEventId: '' },
@@ -1584,7 +1645,8 @@
     var DIALPAD_PAIRS = [
       ['txAmountInput', 'txAmountDialpad'],
       ['payAmountInput', 'payAmountDialpad'],
-      ['maintCostInput', 'maintCostDialpad']
+      ['maintCostInput', 'maintCostDialpad'],
+      ['maintDoneCostInput', 'maintDoneCostDialpad']
     ];
 
     function sanitizeDecimalInput(el) {
@@ -2583,6 +2645,82 @@
       renderMaintenanceView();
     }
 
+    var MAINT_QUICK_DONE_CHIPS = {
+      'รถมอเตอร์ไซค์': ['ถ่ายน้ำมันเครื่อง', 'ถ่ายน้ำมันเฟืองท้าย', 'ซ่อมเบาะ / เช็กชุดสี', 'เช็กลมยาง / ผ้าเบรก', 'เปลี่ยนไส้กรองอากาศ', 'เปลี่ยนยางหน้า-หลัง', 'เปลี่ยนแบตเตอรี่'],
+      'รถยนต์': ['ถ่ายน้ำมันเครื่อง + ไส้กรอง', 'สลับยาง + ถ่วงล้อ 4 ล้อ', 'เปลี่ยนกรองแอร์ / กรองอากาศ', 'เช็กผ้าเบรก + ช่วงล่าง', 'เปลี่ยนแบตเตอรี่', 'ต่อภาษี + พ.ร.บ.'],
+      'บ้าน/เครื่องใช้ไฟฟ้า': ['ล้างแอร์ใหญ่ + ฉีดคอยล์', 'เช็กน้ำยาแอร์ + ท่อน้ำทิ้ง', 'ล้างแผ่นกรองอากาศ'],
+      'เฟอร์นิเจอร์/ความสะอาด': ['ซักทำความสะอาดดูดไรฝุ่น', 'อบฆ่าเชื้อ / เคลือบกันคราบ'],
+      'ใบขับขี่/เอกสาร': ['อบรม DLT e-Learning', 'ต่ออายุเอกสารเรียบร้อย']
+    };
+
+    function parseMaintNote(rawNote) {
+      var text = String(rawNote || '').trim();
+      if (!text) return { baseNote: '', logs: [] };
+      if (text.indexOf('[รอบวันที่ ') === -1) {
+        return { baseNote: text, logs: [] };
+      }
+      var lines = text.split(/\r?\n/);
+      var logs = [];
+      var baseParts = [];
+      var curLog = null;
+      lines.forEach(function(line) {
+        var t = line.trim();
+        if (!t) return;
+        var hdr = t.match(/^\[รอบวันที่\s+(\d{4}-\d{2}-\d{2})(?:\s*\|\s*([^\]]*))?\]$/);
+        if (hdr) {
+          var cVal = 0;
+          var sVal = '';
+          if (hdr[2]) {
+            hdr[2].split('|').forEach(function(seg) {
+              var s = seg.trim();
+              if (!s) return;
+              if (s.indexOf('฿') !== -1) {
+                cVal = parseFloat(s.replace(/[^0-9.]/g, '')) || 0;
+              } else {
+                sVal = sVal ? (sVal + ' · ' + s) : s;
+              }
+            });
+          }
+          curLog = { date: hdr[1], cost: cVal, shop: sVal, items: [] };
+          logs.push(curLog);
+          return;
+        }
+        if (t.indexOf('หมายเหตุประจำรายการ:') === 0) {
+          curLog = null;
+          var bn = t.replace(/^หมายเหตุประจำรายการ:\s*/, '').trim();
+          if (bn) baseParts.push(bn);
+          return;
+        }
+        if (curLog) {
+          var cleanItem = t.replace(/^(?:\d+[.)]|•|-)\s*/, '').trim();
+          if (cleanItem) curLog.items.push(cleanItem);
+        } else {
+          baseParts.push(t);
+        }
+      });
+      logs.sort(function(a, b) { return (b.date || '').localeCompare(a.date || ''); });
+      return { baseNote: baseParts.join(' · '), logs: logs };
+    }
+
+    function serializeMaintNote(baseNote, logs) {
+      var cleanBase = String(baseNote || '').trim();
+      var validLogs = (logs || []).filter(function(l) { return l && l.date && Array.isArray(l.items) && l.items.length > 0; });
+      validLogs.sort(function(a, b) { return (b.date || '').localeCompare(a.date || ''); });
+      if (!validLogs.length) return cleanBase;
+      var blocks = validLogs.map(function(l) {
+        var meta = [l.date];
+        if (l.cost && Number(l.cost) > 0) meta.push(formatMoney(l.cost) + ' ฿');
+        if (l.shop && String(l.shop).trim()) meta.push(String(l.shop).trim());
+        var head = '[รอบวันที่ ' + meta.join(' | ') + ']';
+        var itemLines = l.items.map(function(it, idx) { return (idx + 1) + '. ' + String(it).trim(); });
+        return head + '\n' + itemLines.join('\n');
+      });
+      if (cleanBase) {
+        blocks.push('หมายเหตุประจำรายการ: ' + cleanBase);
+      }
+      return blocks.join('\n\n');
+    }
+
     function renderMaintenanceView() {
       var allItems = computeMaintenanceEnriched();
       var dueSoonCnt = allItems.filter(function(x) { return x.daysLeft <= 45; }).length;
@@ -2619,6 +2757,41 @@
           : (item.daysLeft <= 30
             ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">อีก ' + item.daysLeft + ' วัน</span>'
             : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">อีก ' + item.daysLeft + ' วัน</span>');
+
+        var parsed = parseMaintNote(item.note);
+        var logsHtml = '';
+        if (parsed.logs.length > 0) {
+          var latest = parsed.logs[0];
+          var latestMeta = formatThaiDate(latest.date) +
+            (latest.cost ? (' · ' + formatMoney(latest.cost) + ' ฿') : '') +
+            (latest.shop ? (' · ' + escapeHtml(latest.shop)) : '');
+          var liHtml = '';
+          latest.items.forEach(function(pt, idx) {
+            liHtml += '<li class="flex items-start gap-1.5"><span class="font-extrabold text-teal-800 shrink-0">' + (idx + 1) + '.</span><span class="text-slate-800">' + escapeHtml(pt) + '</span></li>';
+          });
+          logsHtml += '<div class="mt-2.5 p-3 rounded-xl bg-teal-50/70 border border-teal-200 text-xs space-y-1.5">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-bold text-teal-950">📋 รอบล่าสุดทำอะไรบ้าง (' + latestMeta + ')</span>' +
+              '<button type="button" onclick="openMaintDoneModal(\'' + escapeHtml(item.id) + '\', \'' + escapeHtml(latest.date) + '\')" class="text-[11px] font-bold text-teal-700 hover:text-teal-950 underline shrink-0">แก้ไข/เพิ่มข้อ</button>' +
+            '</div>' +
+            '<ol class="space-y-1">' + liHtml + '</ol>' +
+          '</div>';
+
+          if (parsed.logs.length > 1) {
+            var olderHtml = '';
+            parsed.logs.slice(1).forEach(function(ol) {
+              var oMeta = formatThaiDate(ol.date) + (ol.cost ? (' · ' + formatMoney(ol.cost) + ' ฿') : '') + (ol.shop ? (' · ' + escapeHtml(ol.shop)) : '');
+              var oli = ol.items.map(function(pt, idx) { return '<li>' + (idx + 1) + '. ' + escapeHtml(pt) + '</li>'; }).join('');
+              olderHtml += '<div class="p-2 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">' +
+                '<div class="flex items-center justify-between"><span class="font-bold text-slate-700">' + oMeta + '</span>' +
+                '<button type="button" onclick="openMaintDoneModal(\'' + escapeHtml(item.id) + '\', \'' + escapeHtml(ol.date) + '\')" class="text-[10px] font-bold text-teal-700 underline">แก้ไข</button></div>' +
+                '<ol class="text-slate-600 space-y-0.5 pl-1">' + oli + '</ol>' +
+              '</div>';
+            });
+            logsHtml += '<details class="mt-1.5 text-xs"><summary class="cursor-pointer text-slate-500 hover:text-teal-800 font-semibold">ดูประวัติการทำรอบก่อนหน้า (' + (parsed.logs.length - 1) + ' รอบ)</summary><div class="mt-1.5 space-y-1.5">' + olderHtml + '</div></details>';
+          }
+        }
+
         html += '<div class="card-surface p-4 flex flex-col justify-between space-y-3">' +
           '<div>' +
             '<div class="flex items-center justify-between gap-1.5 flex-wrap"><div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-700">' + escapeHtml(item.category) + '</span>' + (item.calendarEventId ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">📅 ใน Calendar แล้ว</span>' : '') + '</div>' + badge + '</div>' +
@@ -2628,16 +2801,17 @@
               '<div class="flex justify-between"><span>รอบทำซ้ำ:</span><strong>ทุก ' + item.intervalMonths + ' เดือน</strong></div>' +
               '<div class="flex justify-between"><span>กำหนดถัดไป:</span><strong class="text-teal-800">' + formatThaiDate(item.nextDueDate) + '</strong></div>' +
             '</div>' +
-            (item.note ? '<p class="text-xs text-slate-500 mt-1.5">' + escapeHtml(item.note) + '</p>' : '') +
+            logsHtml +
+            (parsed.baseNote ? '<p class="text-xs text-slate-500 mt-1.5">หมายเหตุ: ' + escapeHtml(parsed.baseNote) + '</p>' : '') +
           '</div>' +
           '<div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">' +
             '<div class="flex items-center gap-1.5">' +
-              '<button type="button" onclick="markMaintenanceDoneToday(\'' + escapeHtml(item.id) + '\')" class="px-2.5 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold">ทำแล้ววันนี้</button>' +
+              '<button type="button" onclick="markMaintenanceDoneToday(\'' + escapeHtml(item.id) + '\')" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm">✓ ทำแล้ว (จดรายละเอียด)</button>' +
               '<a href="' + buildGoogleCalendarUrl(item) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">+ ปฏิทิน</a>' +
             '</div>' +
             '<div class="flex items-center gap-1">' +
-              '<button type="button" onclick="editMaintenanceItem(\'' + escapeHtml(item.id) + '\')" class="p-1 text-slate-400 hover:text-slate-700">✎</button>' +
-              '<button type="button" onclick="deleteMaintenanceItem(\'' + escapeHtml(item.id) + '\')" class="p-1 text-slate-400 hover:text-rose-600">✕</button>' +
+              '<button type="button" onclick="editMaintenanceItem(\'' + escapeHtml(item.id) + '\')" class="p-1 text-slate-400 hover:text-slate-700" title="ตั้งค่ารอบเดือน/ชื่อรายการ">✎</button>' +
+              '<button type="button" onclick="deleteMaintenanceItem(\'' + escapeHtml(item.id) + '\')" class="p-1 text-slate-400 hover:text-rose-600" title="ลบรายการ">✕</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -2645,17 +2819,198 @@
       grid.innerHTML = html;
     }
 
-    function markMaintenanceDoneToday(id) {
-      state.maintenance = state.maintenance.map(function(m) {
-        if (m.id === id) {
-          var nextD = addMonthsToYmd(TODAY_YMD, m.intervalMonths || 6);
-          return Object.assign({}, m, { lastDoneDate: TODAY_YMD, nextDueDate: nextD, calendarNeedsUpdate: true, updatedAt: TODAY_YMD });
-        }
-        return m;
+    var maintDoneDraftRows = ['', '', ''];
+
+    function syncMaintDoneDomToDraft() {
+      var inputs = document.querySelectorAll('#maintDoneItemsContainer .maint-done-row-input');
+      if (inputs && inputs.length) {
+        maintDoneDraftRows = Array.prototype.map.call(inputs, function(el) { return el.value; });
+      }
+    }
+
+    function renderMaintDoneRows(focusIdx) {
+      var container = document.getElementById('maintDoneItemsContainer');
+      if (!container) return;
+      if (!maintDoneDraftRows.length) maintDoneDraftRows = [''];
+      var html = '';
+      maintDoneDraftRows.forEach(function(val, idx) {
+        html += '<div class="flex items-center gap-2">' +
+          '<span class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0">' + (idx + 1) + '</span>' +
+          '<input type="text" value="' + escapeHtml(val) + '" onkeydown="handleMaintDoneRowKey(event, ' + idx + ')" onpaste="handleMaintDoneRowPaste(event, ' + idx + ')" placeholder="พิมพ์ข้อที่ ' + (idx + 1) + ' เช่น ซ่อมเบาะ, ถ่ายน้ำมันเครื่อง..." class="maint-done-row-input w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600" />' +
+          (maintDoneDraftRows.length > 1
+            ? '<button type="button" tabindex="-1" onclick="removeMaintDoneRow(' + idx + ')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs font-bold shrink-0" title="ลบข้อนี้">✕</button>'
+            : '') +
+        '</div>';
       });
+      container.innerHTML = html;
+      if (typeof focusIdx === 'number' && focusIdx >= 0) {
+        var allInps = container.querySelectorAll('.maint-done-row-input');
+        if (allInps[focusIdx]) allInps[focusIdx].focus();
+      }
+    }
+
+    function addMaintDoneRow(prefillText, shouldFocus) {
+      syncMaintDoneDomToDraft();
+      if (prefillText) {
+        var emptyIdx = maintDoneDraftRows.findIndex(function(x) { return !String(x || '').trim(); });
+        if (emptyIdx !== -1) {
+          maintDoneDraftRows[emptyIdx] = prefillText;
+          renderMaintDoneRows(shouldFocus ? emptyIdx : -1);
+          return;
+        }
+      }
+      maintDoneDraftRows.push(prefillText || '');
+      renderMaintDoneRows(shouldFocus ? (maintDoneDraftRows.length - 1) : -1);
+    }
+
+    function removeMaintDoneRow(idx) {
+      syncMaintDoneDomToDraft();
+      maintDoneDraftRows.splice(idx, 1);
+      if (!maintDoneDraftRows.length) maintDoneDraftRows = [''];
+      renderMaintDoneRows(-1);
+    }
+
+    function handleMaintDoneRowKey(ev, idx) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        syncMaintDoneDomToDraft();
+        if (idx < maintDoneDraftRows.length - 1) {
+          renderMaintDoneRows(idx + 1);
+        } else {
+          maintDoneDraftRows.push('');
+          renderMaintDoneRows(maintDoneDraftRows.length - 1);
+        }
+      }
+    }
+
+    function handleMaintDoneRowPaste(ev, idx) {
+      var clip = (ev.clipboardData || window.clipboardData);
+      if (!clip) return;
+      var pasted = clip.getData('text') || '';
+      if (pasted.indexOf('\n') !== -1) {
+        ev.preventDefault();
+        syncMaintDoneDomToDraft();
+        var lines = pasted.split(/\r?\n/).map(function(s) { return s.replace(/^(?:\d+[.)]|•|-)\s*/, '').trim(); }).filter(Boolean);
+        if (!lines.length) return;
+        Array.prototype.splice.apply(maintDoneDraftRows, [idx, 1].concat(lines));
+        renderMaintDoneRows(idx + lines.length - 1);
+      }
+    }
+
+    function openMaintDoneModal(id, editLogDate) {
+      var m = state.maintenance.find(function(x) { return x.id === id; });
+      if (!m) return;
+      document.getElementById('maintDoneIdInput').value = m.id;
+      document.getElementById('maintDoneCatBadge').textContent = m.category || 'ดูแลรถ/บ้าน';
+      document.getElementById('maintDoneModalTitle').textContent = m.title;
+
+      var targetDate = editLogDate || TODAY_YMD;
+      document.getElementById('maintDoneDateInput').value = targetDate;
+      document.getElementById('maintDoneSyncLedgerCheck').checked = false;
+
+      var parsed = parseMaintNote(m.note);
+      var existingLog = parsed.logs.find(function(l) { return l.date === targetDate; });
+      if (existingLog && existingLog.items.length) {
+        maintDoneDraftRows = existingLog.items.slice();
+        document.getElementById('maintDoneCostInput').value = existingLog.cost ? String(existingLog.cost) : '';
+        document.getElementById('maintDoneShopInput').value = existingLog.shop || '';
+      } else {
+        maintDoneDraftRows = ['', '', ''];
+        document.getElementById('maintDoneCostInput').value = m.cost ? String(m.cost) : '';
+        document.getElementById('maintDoneShopInput').value = '';
+      }
+
+      var chips = MAINT_QUICK_DONE_CHIPS[m.category] || ['ตรวจเช็กตามรอบเรียบร้อย', 'เปลี่ยนอะไหล่สิ้นเปลือง'];
+      var cHtml = '';
+      chips.forEach(function(ch) {
+        cHtml += '<button type="button" onclick="addMaintDoneRow(\'' + escapeHtml(ch) + '\', false)" class="px-2.5 py-1 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold transition">+ ' + escapeHtml(ch) + '</button>';
+      });
+      document.getElementById('maintDoneQuickChips').innerHTML = cHtml;
+
+      renderMaintDoneRows(0);
+      updateMaintDoneNextPreview();
+      closeAllDialpads();
+      document.getElementById('maintDoneModal').classList.remove('hidden');
+    }
+
+    function markMaintenanceDoneToday(id) {
+      openMaintDoneModal(id);
+    }
+
+    function updateMaintDoneNextPreview() {
+      var id = document.getElementById('maintDoneIdInput').value;
+      var m = state.maintenance.find(function(x) { return x.id === id; });
+      if (!m) return;
+      var doneDate = document.getElementById('maintDoneDateInput').value || TODAY_YMD;
+      var nextD = addMonthsToYmd(doneDate, m.intervalMonths || 6);
+      var banner = document.getElementById('maintDoneNextPreviewBanner');
+      if (banner) {
+        banner.innerHTML = '📅 บันทึกแล้วจะตั้งวันนัดรอบถัดไป (+' + (m.intervalMonths || 6) + ' เดือน) เป็นวันที่ <strong>' + formatThaiDate(nextD) + '</strong> และอัปเดตรายละเอียดเป็นข้อๆ ลงใน <strong>Google Sheet & Google Calendar</strong> อัตโนมัติ';
+      }
+    }
+
+    function confirmMaintenanceDone() {
+      syncMaintDoneDomToDraft();
+      var items = maintDoneDraftRows.map(function(s) { return String(s || '').trim(); }).filter(Boolean);
+      if (!items.length) {
+        showToast('กรุณาพิมพ์รายละเอียดสิ่งที่ทำรอบนี้อย่างน้อย 1 ข้อ');
+        renderMaintDoneRows(0);
+        return;
+      }
+      var id = document.getElementById('maintDoneIdInput').value;
+      var m = state.maintenance.find(function(x) { return x.id === id; });
+      if (!m) return;
+
+      var doneDate = document.getElementById('maintDoneDateInput').value || TODAY_YMD;
+      var costVal = parseFloat(document.getElementById('maintDoneCostInput').value) || 0;
+      var shopVal = document.getElementById('maintDoneShopInput').value.trim();
+
+      var parsed = parseMaintNote(m.note);
+      var otherLogs = parsed.logs.filter(function(l) { return l.date !== doneDate; });
+      otherLogs.unshift({ date: doneDate, cost: costVal, shop: shopVal, items: items });
+      otherLogs.sort(function(a, b) { return (b.date || '').localeCompare(a.date || ''); });
+
+      var newestDone = otherLogs[0].date || doneDate;
+      var nextD = addMonthsToYmd(newestDone, m.intervalMonths || 6);
+      var serializedNote = serializeMaintNote(parsed.baseNote, otherLogs);
+
+      state.maintenance = state.maintenance.map(function(item) {
+        if (item.id === id) {
+          return Object.assign({}, item, {
+            lastDoneDate: newestDone,
+            nextDueDate: nextD,
+            cost: costVal > 0 ? costVal : item.cost,
+            note: serializedNote,
+            calendarNeedsUpdate: true,
+            updatedAt: TODAY_YMD
+          });
+        }
+        return item;
+      });
+
+      if (document.getElementById('maintDoneSyncLedgerCheck').checked && costVal > 0) {
+        var ledgerCat = (m.category === 'รถยนต์' || m.category === 'รถมอเตอร์ไซค์') ? 'ดูแลรถยนต์/มอเตอร์ไซค์' : 'ซื้อของใช้ภายในบ้าน';
+        registerNewLedgerCategory(ledgerCat, 'expense');
+        state.transactions.unshift({
+          id: 'TX-' + Date.now(),
+          date: doneDate,
+          type: 'expense',
+          category: ledgerCat,
+          itemName: m.title,
+          amount: costVal,
+          note: (shopVal ? (shopVal + ' · ') : '') + items.join(', '),
+          receiptData: '',
+          receiptFileName: '',
+          receiptDriveUrl: '',
+          createdAt: TODAY_YMD
+        });
+      }
+
       persistState(true);
+      closeModal('maintDoneModal');
       renderMaintenanceView();
       renderDashboard();
+      showToast('บันทึกรายการที่ทำ ' + items.length + ' ข้อ & ซิงค์ลง Sheet + Calendar เรียบร้อย ✓');
     }
 
     function renderMaintModalCatBtns() {
@@ -2725,7 +3080,7 @@
       document.getElementById('maintLastDateInput').value = m.lastDoneDate || TODAY_YMD;
       document.getElementById('maintIntervalInput').value = m.intervalMonths || 6;
       document.getElementById('maintNextDueInput').value = m.nextDueDate || addMonthsToYmd(m.lastDoneDate || TODAY_YMD, m.intervalMonths || 6);
-      document.getElementById('maintNoteInput').value = m.note || '';
+      document.getElementById('maintNoteInput').value = parseMaintNote(m.note).baseNote || '';
       renderMaintModalCatBtns();
       updateMaintCalendarPreviewLabel();
       closeAllDialpads();
@@ -2748,7 +3103,7 @@
         intervalMonths: interval,
         nextDueDate: nextDue,
         cost: parseFloat(document.getElementById('maintCostInput').value) || 0,
-        note: document.getElementById('maintNoteInput').value.trim(),
+        note: serializeMaintNote(document.getElementById('maintNoteInput').value.trim(), existing ? parseMaintNote(existing.note).logs : []),
         calendarEventId: existing ? (existing.calendarEventId || '') : '',
         calendarNeedsUpdate: true,
         updatedAt: TODAY_YMD
