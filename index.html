@@ -479,7 +479,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">5. แผนอาหารลดน้ำหนัก & คลังสูตรทำอาหาร HomeFlow (56 เมนู)</h2>
-            <p class="text-xs text-slate-500">วันจันทร์–ศุกร์ 2 มื้อ (กลางวัน, เย็น) · วันเสาร์–อาทิตย์ 3 มื้อ (เช้า, กลางวัน, เย็น) · กดปุ่มวันที่หรือหมวดเมนูได้เลยไม่ต้องเลื่อนหา</p>
+            <p class="text-xs text-slate-500">วันจันทร์–ศุกร์ 2 มื้อ (กลางวัน, เย็น) · วันเสาร์–อาทิตย์ 3 มื้อ (เช้า, กลางวัน, เย็น) · เลือกดูวันอื่นๆ จาก Dropdown ได้ทันที</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="toggleNutritionCalcPanel()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold">
@@ -560,22 +560,34 @@
           </div>
         </div>
 
-        <!-- View Mode Switcher Buttons: Single Day (No Scroll!) vs Week vs 56-Recipe Menu Catalog -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" id="mview-day" onclick="setMealViewMode('day')" class="pill-active px-3 py-1.5 rounded-xl border text-xs font-bold">📅 กดเลือกวัน (ไม่ต้องเลื่อน)</button>
-            <button type="button" id="mview-week" onclick="setMealViewMode('week')" class="px-3 py-1.5 rounded-xl border bg-slate-50 text-slate-700 text-xs font-bold">📆 ดูทั้งสัปดาห์</button>
-            <button type="button" id="mview-catalog" onclick="setMealViewMode('catalog')" class="px-3 py-1.5 rounded-xl border bg-slate-50 text-slate-700 text-xs font-bold">📖 ปุ่มเลือกเมนูทั้งหมด (56 สูตร)</button>
+        <!-- Clean Dropdown Filter Bar (Matches Daily Discipline!) -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" id="mview-day" onclick="setMealViewMode('day')" class="pill-active px-3 py-1.5 rounded-xl border text-xs font-bold">📅 ดูเมนูรายวัน</button>
+              <button type="button" id="mview-week" onclick="setMealViewMode('week')" class="px-3 py-1.5 rounded-xl border bg-slate-50 text-slate-700 text-xs font-bold">📆 ดูทั้งสัปดาห์</button>
+              <button type="button" id="mview-catalog" onclick="setMealViewMode('catalog')" class="px-3 py-1.5 rounded-xl border bg-slate-50 text-slate-700 text-xs font-bold">📖 คลังเมนูทั้งหมด (56 สูตร)</button>
+            </div>
+            <button type="button" id="mealBackTodayBtn" onclick="jumpMealToday()" class="hidden px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold">
+              ← กลับมาเมนูวันนี้
+            </button>
           </div>
 
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <div id="mealMonthQuickBtns" class="flex flex-wrap gap-1"></div>
-            <input type="month" id="mealMonthPicker" onchange="onMealMonthChange()" class="px-2 py-1 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50" />
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div id="mealPrimarySelectWrap" class="sm:col-span-8">
+              <label id="mealPrimarySelectLabel" for="mealPrimarySelect" class="block text-xs font-bold text-slate-600 mb-1">เลือกวันที่ต้องการดู (Dropdown)</label>
+              <select id="mealPrimarySelect" onchange="onMealPrimarySelectChange()" class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+            </div>
+            <div class="sm:col-span-4">
+              <label for="mealMonthSelect" class="block text-xs font-bold text-slate-600 mb-1">เดือน</label>
+              <select id="mealMonthSelect" onchange="onMealMonthSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+            </div>
+            <div id="mealCustomMonthWrap" class="hidden sm:col-span-12 pt-1">
+              <label for="mealMonthPicker" class="block text-xs font-bold text-teal-800 mb-1">ระบุเดือนอื่นจากปฏิทิน:</label>
+              <input type="month" id="mealMonthPicker" onchange="onMealMonthChange()" class="w-full sm:w-64 px-3 py-2 rounded-xl border border-teal-400 bg-teal-50/40 text-xs sm:text-sm font-semibold text-slate-800" />
+            </div>
           </div>
         </div>
-
-        <!-- Day / Week / Category Button Selector Panel -->
-        <div id="mealSubSelectorBar" class="pt-1"></div>
       </div>
 
       <!-- Meal Plan Active Content (Single Day Card, 7-Day Grid, or Category-Filtered Recipe Buttons!) -->
@@ -4201,13 +4213,55 @@
 
     function setMealMonthDirect(ym) {
       selectedMealYm = ym;
-      selectedMealDayNo = 1;
+      selectedMealDayNo = (ym === CURRENT_YM) ? Math.min(daysInYm(ym), NOW.getDate()) : 1;
+      selectedMealWeekNo = Math.min(5, Math.ceil(selectedMealDayNo / 7));
       ensureMealPlanForYm(ym);
       renderMealsView();
+      renderGroceryView();
+    }
+    function jumpMealToday() {
+      selectedMealYm = CURRENT_YM;
+      selectedMealDayNo = Math.min(daysInYm(CURRENT_YM), NOW.getDate());
+      selectedMealWeekNo = Math.min(5, Math.ceil(selectedMealDayNo / 7));
+      selectedMealViewMode = 'day';
+      ['day', 'week', 'catalog'].forEach(function(k) {
+        var b = document.getElementById('mview-' + k);
+        if (b) b.classList.toggle('pill-active', k === 'day');
+      });
+      ensureMealPlanForYm(CURRENT_YM);
+      renderMealsView();
+    }
+    function onMealMonthSelectChange() {
+      var val = document.getElementById('mealMonthSelect').value;
+      var customWrap = document.getElementById('mealCustomMonthWrap');
+      if (val === '__PICK_MONTH__') {
+        if (customWrap) customWrap.classList.remove('hidden');
+        var mp = document.getElementById('mealMonthPicker');
+        if (mp) {
+          mp.focus();
+          if (mp.showPicker) { try { mp.showPicker(); } catch (e) {} }
+        }
+        return;
+      }
+      if (customWrap) customWrap.classList.add('hidden');
+      if (val) setMealMonthDirect(val);
     }
     function onMealMonthChange() {
       var v = document.getElementById('mealMonthPicker').value;
+      var customWrap = document.getElementById('mealCustomMonthWrap');
+      if (customWrap) customWrap.classList.add('hidden');
       if (v) setMealMonthDirect(v);
+    }
+    function onMealPrimarySelectChange() {
+      var val = document.getElementById('mealPrimarySelect').value;
+      if (selectedMealViewMode === 'day') {
+        selectedMealDayNo = parseInt(val, 10) || 1;
+      } else if (selectedMealViewMode === 'week') {
+        selectedMealWeekNo = parseInt(val, 10) || 1;
+      } else {
+        selectedCatalogCat = val || 'all';
+      }
+      renderMealsView();
     }
     function setMealViewMode(m) {
       selectedMealViewMode = m;
@@ -4255,29 +4309,52 @@
       document.getElementById('calcTargetProtein').textContent = nut.proteinG + ' กรัม/วัน';
 
       document.getElementById('mealMonthPicker').value = selectedMealYm;
-      var mQuick = ['2026-11', '2026-12', '2027-01', '2027-02'];
-      if (mQuick.indexOf(selectedMealYm) === -1) mQuick.push(selectedMealYm);
-      var mqHtml = '';
-      mQuick.forEach(function(ym) {
-        mqHtml += '<button type="button" onclick="setMealMonthDirect(\'' + ym + '\')" class="px-2.5 py-1 rounded-xl border text-xs font-bold ' +
-          (ym === selectedMealYm ? 'pill-sub-active' : 'bg-slate-50 border-slate-200 text-slate-700') + '">' + formatThaiYm(ym) + '</button>';
-      });
-      document.getElementById('mealMonthQuickBtns').innerHTML = mqHtml;
+
+      // Populate clean Month Dropdown (#mealMonthSelect)
+      var monthSel = document.getElementById('mealMonthSelect');
+      if (monthSel) {
+        var mList = [];
+        for (var mOff = -1; mOff <= 4; mOff++) {
+          var ymCand = addMonthsToYm(CURRENT_YM, mOff);
+          if (mList.indexOf(ymCand) === -1) mList.push(ymCand);
+        }
+        ['2026-11', '2026-12', '2027-01'].forEach(function(k) {
+          if (mList.indexOf(k) === -1) mList.push(k);
+        });
+        if (mList.indexOf(selectedMealYm) === -1) mList.push(selectedMealYm);
+        mList.sort();
+        var mOpts = '';
+        mList.forEach(function(ym) {
+          var mPre = (ym === CURRENT_YM) ? '★ เดือนนี้ — ' : '';
+          mOpts += '<option value="' + ym + '"' + (ym === selectedMealYm ? ' selected' : '') + '>' + mPre + escapeHtml(formatThaiYmFull(ym)) + '</option>';
+        });
+        mOpts += '<option value="__PICK_MONTH__">📅 เลือกเดือนอื่นจากปฏิทิน...</option>';
+        monthSel.innerHTML = mOpts;
+      }
 
       var plan = ensureMealPlanForYm(selectedMealYm);
       if (selectedMealDayNo > plan.length) selectedMealDayNo = 1;
       var rMap = getAllRecipesMap();
-      var subBar = document.getElementById('mealSubSelectorBar');
+      var primarySel = document.getElementById('mealPrimarySelect');
+      var primaryLbl = document.getElementById('mealPrimarySelectLabel');
+      var backTodayBtn = document.getElementById('mealBackTodayBtn');
       var container = document.getElementById('mealPlanDaysContainer');
 
-      // MODE C: 56-RECIPE BUTTON MENU CATALOG (Zero scrolling dropdown!)
+      var activeMealYmd = selectedMealYm + '-' + pad2(selectedMealDayNo);
+      if (backTodayBtn) {
+        backTodayBtn.classList.toggle('hidden', selectedMealViewMode === 'day' && activeMealYmd === TODAY_YMD);
+      }
+
+      // MODE C: 56-RECIPE CATALOG WITH CATEGORY DROPDOWN
       if (selectedMealViewMode === 'catalog') {
-        var catBtns = '';
-        RECIPE_CAT_GROUPS.forEach(function(g) {
-          catBtns += '<button type="button" onclick="selectCatalogCatBtn(\'' + escapeHtml(g.id) + '\')" class="px-3 py-1.5 rounded-xl border text-xs font-bold ' +
-            (selectedCatalogCat === g.id ? 'pill-active' : 'bg-slate-50 border-slate-200 text-slate-700') + '">' + escapeHtml(g.label) + '</button>';
-        });
-        subBar.innerHTML = '<div class="flex flex-wrap gap-1.5">' + catBtns + '</div>';
+        if (primaryLbl) primaryLbl.textContent = 'เลือกหมวดสูตรอาหาร (Dropdown)';
+        if (primarySel) {
+          var cOpts = '';
+          RECIPE_CAT_GROUPS.forEach(function(g) {
+            cOpts += '<option value="' + escapeHtml(g.id) + '"' + (selectedCatalogCat === g.id ? ' selected' : '') + '>' + escapeHtml(g.label) + '</option>';
+          });
+          primarySel.innerHTML = cOpts;
+        }
 
         var allRecs = BUILTIN_RECIPES.concat(state.customRecipes || []).filter(function(r) {
           return matchRecipeCategoryGroup(r, selectedCatalogCat);
@@ -4300,42 +4377,43 @@
         return;
       }
 
-      // MODE A: SINGLE DAY BUTTON SELECTOR (1..31 buttons -> Zero page scrolling!)
+      // MODE A: SINGLE DAY DROPDOWN (Clean & Identical to Daily Discipline!)
       if (selectedMealViewMode === 'day') {
-        var dBtns = '<div class="space-y-1.5"><p class="text-[11px] font-bold text-slate-500">แตะปุ่มวันที่ (ปุ่มสีขาว = จ.-ศ. 2 มื้อ · ปุ่มสีส้มอ่อน = ส.-อา. 3 มื้อ 2 คน):</p><div class="grid grid-cols-7 sm:grid-cols-11 md:grid-cols-16 gap-1">';
-        plan.forEach(function(d) {
-          var ymd = d.date || (selectedMealYm + '-' + pad2(d.day));
-          var wknd = isWeekendYmd(ymd);
-          var pDt = ymd.split('-');
-          var dowIdx = new Date(Number(pDt[0]), Number(pDt[1]) - 1, Number(pDt[2])).getDay();
-          var act = d.day === selectedMealDayNo;
-          var baseCls = wknd ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-white border-slate-200 text-slate-800';
-          if (ymd === TODAY_YMD && !act) baseCls = 'bg-teal-50 border-teal-500 text-teal-900 ring-1 ring-teal-500';
-          dBtns += '<button type="button" onclick="selectMealDayBtn(' + d.day + ')" class="py-1.5 px-1 rounded-xl border text-center transition ' +
-            (act ? 'pill-active' : baseCls + ' hover:border-teal-500') + '">' +
-            '<span class="block text-[10px] opacity-80">' + THAI_DOW_SHORT[dowIdx] + '</span>' +
-            '<span class="block text-xs font-bold">' + d.day + '</span>' +
-          '</button>';
-        });
-        dBtns += '</div></div>';
-        subBar.innerHTML = dBtns;
+        if (primaryLbl) primaryLbl.textContent = 'เลือกวันที่ต้องการดูเมนู (Dropdown)';
+        if (primarySel) {
+          var dOpts = '';
+          plan.forEach(function(d) {
+            var ymd = d.date || (selectedMealYm + '-' + pad2(d.day));
+            var wknd = isWeekendYmd(ymd);
+            var pDt = ymd.split('-');
+            var dowIdx = new Date(Number(pDt[0]), Number(pDt[1]) - 1, Number(pDt[2])).getDay();
+            var diffD = diffDaysYmd(TODAY_YMD, ymd);
+            var pre = ymd === TODAY_YMD ? '★ วันนี้ — ' : (diffD === 1 ? 'พรุ่งนี้ — ' : (diffD === -1 ? 'เมื่อวาน — ' : ''));
+            var mealSummary = wknd ? '3 มื้อ · ส.-อา. 2 คน' : ('2 มื้อ · จ.-ศ.');
+            var firstLunch = (d.lunchIds && d.lunchIds[0] && rMap[d.lunchIds[0]]) ? (' · ' + rMap[d.lunchIds[0]].name) : '';
+            var lbl = pre + 'วัน' + THAI_DOW[dowIdx] + 'ที่ ' + formatThaiDate(ymd) + ' (' + mealSummary + firstLunch + ')';
+            dOpts += '<option value="' + d.day + '"' + (d.day === selectedMealDayNo ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
+          });
+          primarySel.innerHTML = dOpts;
+        }
 
         var chosenDay = plan.find(function(x) { return x.day === selectedMealDayNo; }) || plan[0];
         container.innerHTML = renderDayMealCardHtml(chosenDay, rMap, true);
         return;
       }
 
-      // MODE B: WEEK BUTTONS (Week 1..5 -> 7 days at a time)
-      var wBtns = '<div class="flex flex-wrap gap-1.5">';
-      for (var w = 1; w <= 5; w++) {
-        var sDay = (w - 1) * 7 + 1;
-        if (sDay > plan.length) break;
-        var eDay = Math.min(plan.length, w * 7);
-        wBtns += '<button type="button" onclick="selectMealWeekBtn(' + w + ')" class="px-3.5 py-1.5 rounded-xl border text-xs font-bold ' +
-          (selectedMealWeekNo === w ? 'pill-active' : 'bg-slate-50 border-slate-200 text-slate-700') + '">สัปดาห์ที่ ' + w + ' (วันที่ ' + sDay + '-' + eDay + ')</button>';
+      // MODE B: WEEK DROPDOWN (Week 1..5 -> 7 days at a time)
+      if (primaryLbl) primaryLbl.textContent = 'เลือกสัปดาห์ที่ต้องการดู (Dropdown)';
+      if (primarySel) {
+        var wOpts = '';
+        for (var w = 1; w <= 5; w++) {
+          var sDay = (w - 1) * 7 + 1;
+          if (sDay > plan.length) break;
+          var eDay = Math.min(plan.length, w * 7);
+          wOpts += '<option value="' + w + '"' + (selectedMealWeekNo === w ? ' selected' : '') + '>สัปดาห์ที่ ' + w + ' (วันที่ ' + sDay + ' – ' + eDay + ' ' + escapeHtml(formatThaiYm(selectedMealYm)) + ')</option>';
+        }
+        primarySel.innerHTML = wOpts;
       }
-      wBtns += '</div>';
-      subBar.innerHTML = wBtns;
 
       var wStart = (selectedMealWeekNo - 1) * 7 + 1;
       var wEnd = wStart + 6;
@@ -5371,7 +5449,7 @@
       reader.readAsText(file);
     }
 
-    var APP_BUILD_ID = 'b1796826815';
+    var APP_BUILD_ID = 'b1796881795';
 
     async function checkLatestBuildOnServer() {
       try {
