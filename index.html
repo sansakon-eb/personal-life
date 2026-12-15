@@ -3447,7 +3447,9 @@
           '</div>' +
           '<div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5 flex-wrap">' +
             '<div class="flex items-center gap-1.5 flex-wrap">' +
-              '<button type="button" onclick="markMaintenanceDoneToday(\'' + escapeHtml(item.id) + '\')" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm">✓ บันทึกทำแล้ว</button>' +
+              (item.daysLeft <= 30
+                ? '<button type="button" onclick="markMaintenanceDoneToday(\'' + escapeHtml(item.id) + '\')" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm">✓ กดเมื่อไปทำรอบนี้แล้ว</button>'
+                : '<button type="button" onclick="markMaintenanceDoneToday(\'' + escapeHtml(item.id) + '\')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-teal-50 text-teal-800 border border-teal-300 text-xs font-bold">+ บันทึกรอบถัดไป</button>') +
               '<button type="button" onclick="editMaintenanceItem(\'' + escapeHtml(item.id) + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">📅 แก้ไขวันครบกำหนด</button>' +
               '<a href="' + buildGoogleCalendarUrl(item) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">+ ปฏิทิน</a>' +
             '</div>' +
@@ -3629,7 +3631,7 @@
       var m = state.maintenance.find(function(x) { return x.id === id; });
       if (!m) return;
       document.getElementById('maintDoneIdInput').value = m.id;
-      document.getElementById('maintDoneCatBadge').textContent = m.category || 'ดูแลรถ/บ้าน';
+      document.getElementById('maintDoneCatBadge').textContent = (m.category || 'ดูแลรถ/บ้าน') + (editLogDate ? ' · แก้ไขรายละเอียดที่บันทึกไว้' : ' · บันทึกการทำครั้งใหม่');
       document.getElementById('maintDoneModalTitle').textContent = m.title;
 
       maintDoneEditModeFlag = Boolean(editLogDate);
@@ -5877,7 +5879,7 @@
       reader.readAsText(file);
     }
 
-    var APP_BUILD_ID = 'b1797322071';
+    var APP_BUILD_ID = 'b1797322516';
 
     async function checkLatestBuildOnServer() {
       try {
