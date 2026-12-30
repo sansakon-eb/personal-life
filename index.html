@@ -280,6 +280,8 @@
               <button type="button" onclick="clearCustomPaydayOverride()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold">คืนค่าอัตโนมัติ</button>
             </div>
           </div>
+
+          <div id="upcomingAnnualBillBanner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950"></div>
         </div>
 
         <!-- Category & Status Filter Menu Buttons -->
@@ -745,10 +747,44 @@
 
       <div>
         <p class="text-xs font-bold text-slate-700 mb-1.5">รูปแบบการจ่าย:</p>
-        <div class="grid grid-cols-3 gap-1.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           <button type="button" id="pmode-installment" onclick="selectPayMode('installment')" class="pill-active py-2 px-2 rounded-xl border text-xs font-bold">ผ่อนระบุจำนวนงวด</button>
           <button type="button" id="pmode-recurring" onclick="selectPayMode('recurring')" class="py-2 px-2 rounded-xl border bg-slate-50 text-xs font-bold">จ่ายประจำทุกเดือน</button>
+          <button type="button" id="pmode-yearly" onclick="selectPayMode('yearly')" class="py-2 px-2 rounded-xl border bg-slate-50 text-xs font-bold">จ่ายรายปี (ทุกปี)</button>
           <button type="button" id="pmode-once" onclick="selectPayMode('once')" class="py-2 px-2 rounded-xl border bg-slate-50 text-xs font-bold">จ่ายเดือนเดียว</button>
+        </div>
+      </div>
+
+      <div id="payYearlyGroup" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+        <p class="text-[11px] font-bold text-amber-900">บิลรายปีจะผูกเข้ากับรอบเงินเดือนออกสิ้นเดือนที่คุณเลือกของทุกปีอัตโนมัติ (เช่น ค่าส่วนกลางบ้าน):</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="payYearlySalaryMonthSelect" class="block text-xs font-bold text-amber-950 mb-1">จ่ายตอนสิ้นเดือนไหนของทุกปี</label>
+            <select id="payYearlySalaryMonthSelect" class="w-full px-2.5 py-2 rounded-lg border border-amber-300 bg-white text-xs sm:text-sm font-bold text-slate-900">
+              <option value="1">สิ้นเดือน มกราคม ของทุกปี</option>
+              <option value="2">สิ้นเดือน กุมภาพันธ์ ของทุกปี</option>
+              <option value="3">สิ้นเดือน มีนาคม ของทุกปี</option>
+              <option value="4">สิ้นเดือน เมษายน ของทุกปี</option>
+              <option value="5">สิ้นเดือน พฤษภาคม ของทุกปี</option>
+              <option value="6">สิ้นเดือน มิถุนายน ของทุกปี</option>
+              <option value="7">สิ้นเดือน กรกฎาคม ของทุกปี</option>
+              <option value="8">สิ้นเดือน สิงหาคม ของทุกปี</option>
+              <option value="9">สิ้นเดือน กันยายน ของทุกปี</option>
+              <option value="10">สิ้นเดือน ตุลาคม ของทุกปี</option>
+              <option value="11">สิ้นเดือน พฤศจิกายน ของทุกปี</option>
+              <option value="12">สิ้นเดือน ธันวาคม ของทุกปี</option>
+            </select>
+          </div>
+          <div>
+            <label for="payYearlyStartYearSelect" class="block text-xs font-bold text-amber-950 mb-1">ปีที่เริ่มจ่ายรอบแรก</label>
+            <select id="payYearlyStartYearSelect" class="w-full px-2.5 py-2 rounded-lg border border-amber-300 bg-white text-xs sm:text-sm font-bold text-slate-900">
+              <option value="2026">2026 (พ.ศ. 2569)</option>
+              <option value="2027" selected>2027 (พ.ศ. 2570)</option>
+              <option value="2028">2028 (พ.ศ. 2571)</option>
+              <option value="2029">2029 (พ.ศ. 2572)</option>
+              <option value="2030">2030 (พ.ศ. 2573)</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -1948,7 +1984,10 @@
           var inc = false;
           if (rule.mode === 'recurring') inc = !rule.startYm || diffMonthsYm(rule.startYm, CURRENT_YM) >= 0;
           else if (rule.mode === 'once') inc = rule.startYm === CURRENT_YM;
-          else if (rule.mode === 'installment') {
+          else if (rule.mode === 'yearly') {
+            var dfY = diffMonthsYm(rule.startYm, CURRENT_YM);
+            inc = dfY >= 0 && (dfY % 12 === 0);
+          } else if (rule.mode === 'installment') {
             var df = diffMonthsYm(rule.startYm, CURRENT_YM);
             inc = df >= 0 && df < (parseInt(rule.totalMonths, 10) || 1);
           }
@@ -2341,6 +2380,11 @@
           include = !rule.startYm || diffMonthsYm(rule.startYm, ym) >= 0;
         } else if (rule.mode === 'once') {
           include = rule.startYm === ym;
+        } else if (rule.mode === 'yearly') {
+          var diffY = diffMonthsYm(rule.startYm, ym);
+          if (diffY >= 0 && (diffY % 12 === 0)) {
+            include = true;
+          }
         } else if (rule.mode === 'installment') {
           var diff = diffMonthsYm(rule.startYm, ym);
           var total = parseInt(rule.totalMonths, 10) || 1;
@@ -2478,8 +2522,10 @@
         var optHtml = '';
         ymList.forEach(function(ym) {
           var info = getPaydayInfoForBillingYm(ym);
+          var hasYearly = getActivePaymentsForYm(ym).some(function(x) { return x.rule && x.rule.mode === 'yearly'; });
+          var yearlyTag = hasYearly ? (' + รายปีสิ้น ' + formatThaiYm(info.salaryYm).split(' ')[0]) : '';
           var prefix = (ym === activeBillingYm) ? '★ รอบจ่ายปัจจุบัน — ' : '';
-          var lbl = prefix + 'เรียกเก็บ ' + formatThaiYmFull(ym) + ' (จ่ายด้วยเงินเดือนออก ' + formatThaiDateWithDow(info.paydayYmd) + ')';
+          var lbl = prefix + 'เรียกเก็บ ' + formatThaiYmFull(ym) + yearlyTag + ' (จ่ายด้วยเงินเดือนออก ' + formatThaiDateWithDow(info.paydayYmd) + ')';
           optHtml += '<option value="' + ym + '"' + (ym === selectedPaymentYm ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
         });
         optHtml += '<option value="__PICK_MONTH__">📅 เลือกเดือนเรียกเก็บอื่นจากปฏิทิน...</option>';
@@ -2501,8 +2547,25 @@
         stampInp.value = getDefaultStampDateForBillingYm(selectedPaymentYm);
       }
 
+      // Show heads-up banner if next payday cycle (at the end of selectedPaymentYm!) has an unpaid yearly bill!
+      var annualBanner = document.getElementById('upcomingAnnualBillBanner');
+      if (annualBanner) {
+        var nextCycleYm = addMonthsToYm(selectedPaymentYm, 1);
+        var nextCycleInfo = getPaydayInfoForBillingYm(nextCycleYm);
+        var nextYearlyUnpaid = getActivePaymentsForYm(nextCycleYm).filter(function(x) { return x.rule && x.rule.mode === 'yearly' && !x.status.paid; });
+        if (nextYearlyUnpaid.length > 0) {
+          var ySummary = nextYearlyUnpaid.map(function(x) { return x.rule.title + ' (' + formatMoney(x.rule.amount) + ' ฿)'; }).join(' · ');
+          annualBanner.innerHTML = '<div><strong>📌 แจ้งเตือนบิลรายปีสิ้นเดือน ' + escapeHtml(formatThaiYmFull(nextCycleInfo.salaryYm)) + ':</strong> ' + escapeHtml(ySummary) +
+            ' <span class="text-amber-800">(อยู่ในรอบเงินเดือนออก ' + escapeHtml(formatThaiDateWithDow(nextCycleInfo.paydayYmd)) + ')</span></div>' +
+            '<button type="button" onclick="setPaymentMonthDirect(\'' + nextCycleYm + '\')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 font-bold shrink-0">เปิดดูรอบสิ้นเดือน ' + escapeHtml(formatThaiYm(nextCycleInfo.salaryYm).split(' ')[0]) + ' →</button>';
+          annualBanner.classList.remove('hidden');
+        } else {
+          annualBanner.classList.add('hidden');
+        }
+      }
+
       var boxLbl = document.getElementById('payTotalBoxLabel');
-      if (boxLbl) boxLbl.textContent = 'ยอดเรียกเก็บ ' + formatThaiYm(selectedPaymentYm);
+      if (boxLbl) boxLbl.textContent = 'ยอดรวมรอบนี้';
 
       var allItems = getActivePaymentsForYm(selectedPaymentYm);
       var totalAmt = 0, paidAmt = 0, unpaidCnt = 0, paidCnt = 0;
@@ -2555,15 +2618,20 @@
         var r = it.rule;
         var st = it.status;
         var badge = '';
+        var isYearly = r.mode === 'yearly';
         if (r.mode === 'installment') {
           var left = Math.max(0, (r.totalMonths || 1) - it.installmentNo);
           badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">งวด ' + it.installmentNo + '/' + r.totalMonths + ' (เหลือ ' + left + ')</span>';
+        } else if (isYearly) {
+          badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">📅 รายปี (ทุกสิ้นเดือน ' + escapeHtml(formatThaiYm(pInfo.salaryYm).split(' ')[0]) + ')</span>';
         } else {
           badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">' + escapeHtml(r.category || 'รายเดือน') + '</span>';
         }
         var hasSlip = Boolean(st.slipData || st.slipDriveUrl);
-        var actualDueDay = Math.min(maxDaysInBillingYm, Math.max(1, Number(r.dueDay) || 1));
-        var dueDateYmd = selectedPaymentYm + '-' + pad2(actualDueDay);
+        var dueRefYm = isYearly ? pInfo.salaryYm : selectedPaymentYm;
+        var maxDaysInDueRefYm = daysInYm(dueRefYm);
+        var actualDueDay = Math.min(maxDaysInDueRefYm, Math.max(1, Number(r.dueDay) || (isYearly ? 31 : 1)));
+        var dueDateYmd = dueRefYm + '-' + pad2(actualDueDay);
 
         html += '<div class="card-surface p-3.5 flex flex-col justify-between gap-3 ' + (st.paid ? 'bg-emerald-50/50 border-emerald-200' : '') + '">' +
           '<div class="flex items-start gap-2.5">' +
@@ -2578,7 +2646,7 @@
               '</div>' +
               '<p class="text-xs text-slate-500 mt-0.5">ครบกำหนดเรียกเก็บ ' + formatThaiDate(dueDateYmd) + ' · จ่ายจากเงินออก ' + formatThaiDate(pInfo.paydayYmd) + (r.note ? ' · ' + escapeHtml(r.note) : '') + '</p>' +
               (st.paid
-                ? '<p class="text-[11px] text-emerald-700 font-semibold mt-0.5">✓ จ่ายแล้วเมื่อ ' + formatThaiDate(st.paidAt || pInfo.paydayYmd) + ' (สำหรับค่างวด ' + formatThaiYm(selectedPaymentYm) + ')</p>'
+                ? '<p class="text-[11px] text-emerald-700 font-semibold mt-0.5">✓ จ่ายแล้วเมื่อ ' + formatThaiDate(st.paidAt || pInfo.paydayYmd) + (isYearly ? (' (รายปี ' + dueRefYm.slice(0, 4) + ')') : (' (สำหรับค่างวด ' + formatThaiYm(selectedPaymentYm) + ')')) + '</p>'
                 : '') +
             '</div>' +
           '</div>' +
@@ -2663,19 +2731,25 @@
 
     function selectPayMode(mode) {
       document.getElementById('payModeInput').value = mode;
-      ['installment', 'recurring', 'once'].forEach(function(m) {
+      ['installment', 'recurring', 'yearly', 'once'].forEach(function(m) {
         var btn = document.getElementById('pmode-' + m);
         if (btn) btn.classList.toggle('pill-active', m === mode);
       });
       var grp = document.getElementById('payInstallmentGroup');
+      var yGrp = document.getElementById('payYearlyGroup');
       var wrap = document.getElementById('payMonthsCountWrap');
       var qBtns = document.getElementById('payQuickMonthsBtns');
+      if (yGrp) yGrp.classList.toggle('hidden', mode !== 'yearly');
       if (mode === 'installment') {
         grp.classList.remove('hidden'); wrap.classList.remove('hidden'); qBtns.classList.remove('hidden');
       } else if (mode === 'once') {
         grp.classList.remove('hidden'); wrap.classList.add('hidden'); qBtns.classList.add('hidden');
       } else {
         grp.classList.add('hidden');
+      }
+      if (mode === 'yearly') {
+        var dueInp = document.getElementById('payDueDayInput');
+        if (dueInp && (!dueInp.value || dueInp.value === '30')) dueInp.value = '31';
       }
     }
 
@@ -2696,6 +2770,8 @@
       document.getElementById('payCategoryInput').value = 'ผ่อนของ/รายงวด';
       document.getElementById('payStartYmInput').value = selectedPaymentYm;
       document.getElementById('payTotalMonthsInput').value = '10';
+      document.getElementById('payYearlySalaryMonthSelect').value = '1';
+      document.getElementById('payYearlyStartYearSelect').value = String(NOW.getMonth() === 11 ? (NOW.getFullYear() + 1) : NOW.getFullYear());
       document.getElementById('payNoteInput').value = '';
       renderPayModalCatBtns();
       selectPayMode('installment');
@@ -2714,6 +2790,12 @@
       document.getElementById('payCategoryInput').value = r.category || 'ผ่อนของ/รายงวด';
       document.getElementById('payStartYmInput').value = r.startYm || selectedPaymentYm;
       document.getElementById('payTotalMonthsInput').value = r.totalMonths || 10;
+      if (r.mode === 'yearly' && r.startYm) {
+        var salYm = addMonthsToYm(r.startYm, -1);
+        var sp = salYm.split('-');
+        document.getElementById('payYearlyStartYearSelect').value = sp[0];
+        document.getElementById('payYearlySalaryMonthSelect').value = String(parseInt(sp[1], 10) || 1);
+      }
       document.getElementById('payNoteInput').value = r.note || '';
       renderPayModalCatBtns();
       selectPayMode(r.mode || 'recurring');
@@ -2727,14 +2809,23 @@
       if (!title || isNaN(amount) || amount < 0) { showToast('กรุณากรอกชื่อรายการและยอดเงิน'); return; }
       var editId = document.getElementById('payEditId').value;
       var mode = document.getElementById('payModeInput').value;
+      var startYmVal = document.getElementById('payStartYmInput').value || selectedPaymentYm;
+      var totalMonthsVal = mode === 'installment' ? Math.max(1, parseInt(document.getElementById('payTotalMonthsInput').value, 10) || 10) : 0;
+      if (mode === 'yearly') {
+        var salMonth = Math.min(12, Math.max(1, parseInt(document.getElementById('payYearlySalaryMonthSelect').value, 10) || 1));
+        var salYear = parseInt(document.getElementById('payYearlyStartYearSelect').value, 10) || (NOW.getFullYear() + 1);
+        var salYmStr = salYear + '-' + pad2(salMonth);
+        startYmVal = addMonthsToYm(salYmStr, 1); // Payday at end of salMonth belongs to cycle salMonth + 1!
+        totalMonthsVal = salMonth;
+      }
       var obj = {
         id: editId || ('BILL-' + Date.now()),
         title: title,
         amount: amount,
-        dueDay: Math.min(31, Math.max(1, parseInt(document.getElementById('payDueDayInput').value, 10) || 1)),
+        dueDay: Math.min(31, Math.max(1, parseInt(document.getElementById('payDueDayInput').value, 10) || (mode === 'yearly' ? 31 : 1))),
         mode: mode,
-        startYm: document.getElementById('payStartYmInput').value || selectedPaymentYm,
-        totalMonths: mode === 'installment' ? Math.max(1, parseInt(document.getElementById('payTotalMonthsInput').value, 10) || 10) : 0,
+        startYm: startYmVal,
+        totalMonths: totalMonthsVal,
         category: document.getElementById('payCategoryInput').value || 'อื่นๆ',
         note: document.getElementById('payNoteInput').value.trim(),
         updatedAt: TODAY_YMD
@@ -6242,7 +6333,7 @@
       reader.readAsText(file);
     }
 
-    var APP_BUILD_ID = 'b1798589946';
+    var APP_BUILD_ID = 'b1798591587';
 
     async function checkLatestBuildOnServer() {
       try {
