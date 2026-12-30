@@ -149,7 +149,7 @@
         <button type="button" onclick="switchTab('payments')" class="card-surface p-4 text-left hover:border-teal-500 transition flex flex-col justify-between">
           <div class="flex items-start justify-between w-full">
             <div>
-              <p class="text-xs font-semibold text-slate-500">1. บิล & ผ่อนเดือนนี้</p>
+              <p id="dashBillsCycleLabel" class="text-xs font-semibold text-slate-500">1. บิล & ผ่อนรอบจ่ายนี้</p>
               <p id="dashBillsSummary" class="text-lg sm:text-xl font-bold text-slate-900 mt-1">0 / 0 บิล</p>
             </div>
             <span class="p-2 rounded-xl bg-teal-50 text-teal-700"><i data-lucide="credit-card" class="w-4 h-4"></i></span>
@@ -222,20 +222,64 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">1. รายการบิลประจำเดือน & ผ่อนชำระรายงวด</h2>
-            <p class="text-xs text-slate-500">เลือกเดือนและกดปุ่มหมวดบิลด้านล่างเพื่อดูเฉพาะหมวดที่ต้องการ ไม่ต้องเลื่อนยาว</p>
+            <p class="text-xs text-slate-500">ระบบคำนวณวันเงินเดือนออกสิ้นเดือน (เลื่อนก่อนเสาร์-อาทิตย์/วันหยุดนักขัตฤกษ์) สำหรับจ่ายค่างวดของเดือนถัดไปอัตโนมัติ</p>
           </div>
-          <button type="button" onclick="openPaymentModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>+ เพิ่มบิล / ผ่อนใหม่</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="payBackActiveCycleBtn" onclick="jumpToActiveBillingCycle()" class="hidden px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold">
+              ← กลับรอบจ่ายปัจจุบัน
+            </button>
+            <button type="button" onclick="openPaymentModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>+ เพิ่มบิล / ผ่อนใหม่</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Month Quick Buttons (No date scrolling needed!) -->
-        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-          <button type="button" onclick="shiftPaymentMonth(-1)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold">◀</button>
-          <div id="paymentMonthQuickBtns" class="flex flex-wrap items-center gap-1.5"></div>
-          <button type="button" onclick="shiftPaymentMonth(1)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold">▶</button>
-          <input type="month" id="paymentMonthPicker" onchange="onPaymentMonthChange()" class="ml-auto px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50" />
+        <!-- Clean Billing Cycle Dropdown (Payday -> Next Month's Bills!) -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <div class="flex flex-col sm:flex-row sm:items-end gap-2">
+            <div class="flex-1">
+              <label for="paymentCycleSelect" class="block text-xs font-bold text-slate-600 mb-1">เลือกรอบเดือนที่เรียกเก็บ (คู่กับวันเงินเดือนออกที่ใช้จ่าย)</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="shiftPaymentMonth(-1)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold shrink-0">◀</button>
+                <select id="paymentCycleSelect" onchange="onPaymentCycleSelectChange()" class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+                <button type="button" onclick="shiftPaymentMonth(1)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold shrink-0">▶</button>
+              </div>
+            </div>
+            <div id="paymentCustomMonthWrap" class="hidden sm:w-56">
+              <label for="paymentMonthPicker" class="block text-xs font-bold text-teal-800 mb-1">ระบุเดือนเรียกเก็บอื่น:</label>
+              <input type="month" id="paymentMonthPicker" onchange="onPaymentMonthChange()" class="w-full px-3 py-2 rounded-xl border border-teal-400 bg-teal-50/40 text-xs sm:text-sm font-semibold text-slate-800" />
+            </div>
+          </div>
+
+          <!-- Payday Funding & Payment Date Bar -->
+          <div class="p-3 rounded-xl bg-teal-50/80 border border-teal-200 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div class="space-y-0.5">
+              <p id="payCyclePaydayHeadline" class="text-xs sm:text-sm font-extrabold text-teal-950"></p>
+              <p id="payCyclePaydaySubnote" class="text-[11px] text-teal-800 font-medium"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-teal-300">
+                <label for="paymentStampDateInput" class="text-[11px] font-bold text-slate-700 whitespace-nowrap">วันที่โอนจ่าย:</label>
+                <input type="date" id="paymentStampDateInput" onchange="onPaymentStampDateManualChange()" class="text-xs font-extrabold text-teal-900 bg-transparent focus:outline-none" />
+              </div>
+              <button type="button" onclick="useCalculatedPaydayAsStampDate()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-teal-100 text-teal-900 border border-teal-300 text-[11px] font-bold">
+                ใช้วันเงินเดือนออก
+              </button>
+              <button type="button" onclick="toggleCustomPaydayEditor()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
+                ปรับวันเงินออก
+              </button>
+            </div>
+          </div>
+
+          <div id="customPaydayEditorBox" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-amber-950">กรณีบริษัทเลื่อนวันเงินเดือนออกเป็นพิเศษสำหรับรอบนี้:</span>
+            <div class="flex items-center gap-1.5">
+              <input type="date" id="customPaydayDateInput" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-white font-bold text-slate-900" />
+              <button type="button" onclick="saveCustomPaydayOverride()" class="px-3 py-1 rounded-lg bg-teal-700 text-white font-bold">บันทึกวันเงินออก</button>
+              <button type="button" onclick="clearCustomPaydayOverride()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold">คืนค่าอัตโนมัติ</button>
+            </div>
+          </div>
         </div>
 
         <!-- Category & Status Filter Menu Buttons -->
@@ -244,7 +288,7 @@
         <!-- Totals -->
         <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-            <p class="text-[11px] text-slate-500">ยอดรวมเดือนนี้</p>
+            <p id="payTotalBoxLabel" class="text-[11px] text-slate-500">ยอดเรียกเก็บรอบนี้</p>
             <p id="payTotalAmount" class="text-sm sm:text-lg font-bold text-slate-900">0 ฿</p>
           </div>
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70">
@@ -711,7 +755,7 @@
       <div id="payInstallmentGroup" class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-2.5">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="payStartYmInput" class="block text-xs font-bold text-teal-900 mb-1">เดือนเริ่มงวดแรก</label>
+            <label for="payStartYmInput" class="block text-xs font-bold text-teal-900 mb-1">เดือนที่เรียกเก็บงวดแรก</label>
             <input type="month" id="payStartYmInput" class="w-full px-2.5 py-1.5 rounded-lg border border-teal-300 text-sm bg-white" />
           </div>
           <div id="payMonthsCountWrap">
@@ -1762,15 +1806,171 @@
         customRecipes: [],
         monthlyMealPlans: plansCopy,
         mealSeedCounters: {},
-        groceryChecks: {}
+        groceryChecks: {},
+        customPaydays: {}
       };
+    }
+
+    // =========================================================================
+    // 4B. THAI END-OF-MONTH PAYDAY & NEXT-MONTH BILLING CYCLE CALCULATOR
+    //     Salary comes out at end of month M (shifted earlier if Sat/Sun/Thai Bank Holiday)
+    //     and pays for Billing Cycle Month M+1 (e.g. Jan 29 payday -> Feb bills; Dec 30 payday -> Jan bills)!
+    // =========================================================================
+    var THAI_DOW_FULL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    var THAI_DOW_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+
+    // Official BOT Bank Holidays (2025-2030) + automatic fixed holiday & substitution rules for any year
+    var THAI_SPECIAL_BANK_HOLIDAYS = {
+      '2025-12-31': 'วันสิ้นปี',
+      '2026-01-01': 'วันขึ้นปีใหม่',
+      '2026-01-02': 'วันหยุดธนาคารกรณีพิเศษ',
+      '2026-03-03': 'วันมาฆบูชา',
+      '2026-06-01': 'ชดเชยวันวิสาขบูชา',
+      '2026-07-28': 'วันเฉลิมพระชนมพรรษา ร.10',
+      '2026-07-29': 'วันอาสาฬหบูชา',
+      '2026-10-16': 'วันหยุดธนาคารกรณีพิเศษ',
+      '2026-12-07': 'ชดเชยวันพ่อแห่งชาติ',
+      '2026-12-16': 'วันหยุดธนาคารกรณีพิเศษ',
+      '2026-12-31': 'วันสิ้นปี',
+      '2027-01-01': 'วันขึ้นปีใหม่',
+      '2027-02-22': 'ชดเชยวันมาฆบูชา',
+      '2027-05-03': 'ชดเชยวันแรงงานแห่งชาติ',
+      '2027-05-20': 'วันวิสาขบูชา',
+      '2027-07-19': 'ชดเชยวันอาสาฬหบูชา',
+      '2027-07-28': 'วันเฉลิมพระชนมพรรษา ร.10',
+      '2027-10-25': 'ชดเชยวันปิยมหาราช',
+      '2027-12-06': 'ชดเชยวันพ่อแห่งชาติ',
+      '2027-12-31': 'วันสิ้นปี',
+      '2028-12-31': 'วันสิ้นปี',
+      '2029-12-31': 'วันสิ้นปี',
+      '2030-12-31': 'วันสิ้นปี'
+    };
+
+    var THAI_FIXED_HOLIDAYS_MMDD = {
+      '01-01': 'วันขึ้นปีใหม่',
+      '04-06': 'วันจักรี',
+      '04-13': 'วันสงกรานต์',
+      '04-14': 'วันสงกรานต์',
+      '04-15': 'วันสงกรานต์',
+      '05-01': 'วันแรงงานแห่งชาติ',
+      '05-04': 'วันฉัตรมงคล',
+      '06-03': 'วันเฉลิมฯ พระราชินี',
+      '07-28': 'วันเฉลิมพระชนมพรรษา ร.10',
+      '08-12': 'วันแม่แห่งชาติ',
+      '10-13': 'วันนวมินทรมหาราช',
+      '10-23': 'วันปิยมหาราช',
+      '12-05': 'วันพ่อแห่งชาติ',
+      '12-10': 'วันรัฐธรรมนูญ',
+      '12-31': 'วันสิ้นปี'
+    };
+
+    function getThaiNonWorkingDayReason(ymd) {
+      var p = String(ymd).split('-');
+      var y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+      var dt = new Date(y, m - 1, d);
+      var dow = dt.getDay();
+      if (dow === 6) return 'วันเสาร์';
+      if (dow === 0) return 'วันอาทิตย์';
+      if (THAI_SPECIAL_BANK_HOLIDAYS[ymd]) return THAI_SPECIAL_BANK_HOLIDAYS[ymd];
+      var mmdd = pad2(m) + '-' + pad2(d);
+      if (THAI_FIXED_HOLIDAYS_MMDD[mmdd]) return THAI_FIXED_HOLIDAYS_MMDD[mmdd];
+      // Check Monday substitution if Sat or Sun was a fixed Thai holiday (except Dec 31 which substitutes in Jan)
+      if (dow === 1) {
+        var sunDt = new Date(y, m - 1, d - 1);
+        var satDt = new Date(y, m - 1, d - 2);
+        var sunMmdd = pad2(sunDt.getMonth() + 1) + '-' + pad2(sunDt.getDate());
+        var satMmdd = pad2(satDt.getMonth() + 1) + '-' + pad2(satDt.getDate());
+        if (THAI_FIXED_HOLIDAYS_MMDD[sunMmdd] && sunMmdd !== '12-31') return 'ชดเชย' + THAI_FIXED_HOLIDAYS_MMDD[sunMmdd];
+        if (THAI_FIXED_HOLIDAYS_MMDD[satMmdd] && satMmdd !== '12-31') return 'ชดเชย' + THAI_FIXED_HOLIDAYS_MMDD[satMmdd];
+      }
+      return '';
+    }
+
+    function formatThaiDateWithDow(ymd) {
+      if (!ymd) return '-';
+      var p = String(ymd).slice(0, 10).split('-');
+      if (p.length !== 3) return ymd;
+      var dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      return THAI_DOW_SHORT[dt.getDay()] + ' ' + formatThaiDate(ymd);
+    }
+
+    function getPaydayInfoForBillingYm(billingYm) {
+      var salaryYm = addMonthsToYm(billingYm, -1);
+      var lastDayNum = daysInYm(salaryYm);
+      var rawEndYmd = salaryYm + '-' + pad2(lastDayNum);
+      var customMap = (typeof state !== 'undefined' && state && state.customPaydays) ? state.customPaydays : {};
+      if (customMap[billingYm] && /^\d{4}-\d{2}-\d{2}$/.test(customMap[billingYm])) {
+        return {
+          billingYm: billingYm,
+          salaryYm: salaryYm,
+          paydayYmd: customMap[billingYm],
+          rawEndYmd: rawEndYmd,
+          isCustom: true,
+          shiftNote: 'กำหนดวันเงินเดือนออกเอง'
+        };
+      }
+      var p = salaryYm.split('-');
+      var y = parseInt(p[0], 10), m = parseInt(p[1], 10);
+      var curDt = new Date(y, m - 1, lastDayNum);
+      var skippedReasons = [];
+      for (var step = 0; step < 10; step++) {
+        var candYmd = toLocalYmd(curDt);
+        var reason = getThaiNonWorkingDayReason(candYmd);
+        if (!reason) {
+          return {
+            billingYm: billingYm,
+            salaryYm: salaryYm,
+            paydayYmd: candYmd,
+            rawEndYmd: rawEndYmd,
+            isCustom: false,
+            shiftNote: skippedReasons.length
+              ? ('เลื่อนออกก่อนจาก ' + lastDayNum + ' ' + formatThaiYm(salaryYm).split(' ')[0] + ' เนื่องจากตรงกับ' + skippedReasons.join(' / '))
+              : 'ออกวันสิ้นเดือนตามวันทำการปกติ'
+          };
+        }
+        if (skippedReasons.indexOf(reason) === -1) skippedReasons.push(reason);
+        curDt.setDate(curDt.getDate() - 1);
+      }
+      return { billingYm: billingYm, salaryYm: salaryYm, paydayYmd: rawEndYmd, rawEndYmd: rawEndYmd, isCustom: false, shiftNote: '' };
+    }
+
+    function getActiveBillingYmForToday() {
+      var nextYm = addMonthsToYm(CURRENT_YM, 1);
+      var nextInfo = getPaydayInfoForBillingYm(nextYm);
+      // Once today reaches (or passes) this month's payday (e.g. Dec 30 -> Jan bills; Jan 29 -> Feb bills), active cycle is nextYm!
+      if (TODAY_YMD >= nextInfo.paydayYmd) {
+        return nextYm;
+      }
+      // Also if within 4 days before payday and CURRENT_YM bills are already 100% paid, advance to nextYm!
+      if (diffDaysYmd(TODAY_YMD, nextInfo.paydayYmd) <= 4 && typeof state !== 'undefined' && state && state.paymentRules && state.paymentRules.length > 0) {
+        var curBills = [];
+        (state.paymentRules || []).forEach(function(rule) {
+          var inc = false;
+          if (rule.mode === 'recurring') inc = !rule.startYm || diffMonthsYm(rule.startYm, CURRENT_YM) >= 0;
+          else if (rule.mode === 'once') inc = rule.startYm === CURRENT_YM;
+          else if (rule.mode === 'installment') {
+            var df = diffMonthsYm(rule.startYm, CURRENT_YM);
+            inc = df >= 0 && df < (parseInt(rule.totalMonths, 10) || 1);
+          }
+          if (inc) curBills.push(rule);
+        });
+        if (curBills.length > 0 && curBills.every(function(r) {
+          var st = state.paymentStatuses && state.paymentStatuses[r.id + '__' + CURRENT_YM];
+          return Boolean(st && st.paid);
+        })) {
+          return nextYm;
+        }
+      }
+      return CURRENT_YM;
     }
 
     var state = createDefaultState();
     var activeTab = 'dashboard';
 
-    // UI Filter States (All driven by Menu Buttons!)
-    var selectedPaymentYm = CURRENT_YM;
+    // UI Filter States (All driven by Menu Buttons / Clean Dropdowns!)
+    var selectedPaymentYm = getActiveBillingYmForToday();
+    var userManuallyPickedPaymentYm = false;
+    var paymentStampDateManual = false;
     var selectedPaymentCatFilter = 'all'; // 'all' | 'unpaid' | 'paid' | category
     var selectedLedgerType = 'expense';
     var selectedLedgerCat = 'all';
@@ -2159,17 +2359,99 @@
       return list;
     }
 
+    function getDefaultStampDateForBillingYm(billingYm) {
+      var pInfo = getPaydayInfoForBillingYm(billingYm);
+      // If today is within 7 days of that cycle's payday, use TODAY_YMD (actual day user is transferring); otherwise default to that cycle's payday!
+      var diff = Math.abs(diffDaysYmd(pInfo.paydayYmd, TODAY_YMD));
+      return diff <= 7 ? TODAY_YMD : pInfo.paydayYmd;
+    }
+
+    function getActiveStampDateValue() {
+      var inp = document.getElementById('paymentStampDateInput');
+      if (inp && /^\d{4}-\d{2}-\d{2}$/.test(inp.value)) return inp.value;
+      return getDefaultStampDateForBillingYm(selectedPaymentYm);
+    }
+
     function setPaymentMonthDirect(ym) {
+      userManuallyPickedPaymentYm = true;
       selectedPaymentYm = ym;
+      paymentStampDateManual = false;
+      var customWrap = document.getElementById('paymentCustomMonthWrap');
+      if (customWrap) customWrap.classList.add('hidden');
+      renderPaymentsView();
+    }
+    function jumpToActiveBillingCycle() {
+      userManuallyPickedPaymentYm = false;
+      selectedPaymentYm = getActiveBillingYmForToday();
+      paymentStampDateManual = false;
       renderPaymentsView();
     }
     function shiftPaymentMonth(offset) {
+      userManuallyPickedPaymentYm = true;
       selectedPaymentYm = addMonthsToYm(selectedPaymentYm, offset);
+      paymentStampDateManual = false;
       renderPaymentsView();
+    }
+    function onPaymentCycleSelectChange() {
+      var val = document.getElementById('paymentCycleSelect').value;
+      var customWrap = document.getElementById('paymentCustomMonthWrap');
+      if (val === '__PICK_MONTH__') {
+        if (customWrap) customWrap.classList.remove('hidden');
+        var mp = document.getElementById('paymentMonthPicker');
+        if (mp) {
+          mp.focus();
+          if (mp.showPicker) { try { mp.showPicker(); } catch (e) {} }
+        }
+        return;
+      }
+      if (customWrap) customWrap.classList.add('hidden');
+      if (val) setPaymentMonthDirect(val);
     }
     function onPaymentMonthChange() {
       var val = document.getElementById('paymentMonthPicker').value;
-      if (val) { selectedPaymentYm = val; renderPaymentsView(); }
+      if (val) setPaymentMonthDirect(val);
+    }
+    function onPaymentStampDateManualChange() {
+      paymentStampDateManual = true;
+    }
+    function useCalculatedPaydayAsStampDate() {
+      var pInfo = getPaydayInfoForBillingYm(selectedPaymentYm);
+      var inp = document.getElementById('paymentStampDateInput');
+      if (inp) inp.value = pInfo.paydayYmd;
+      paymentStampDateManual = true;
+      showToast('ตั้งวันที่โอนจ่ายเป็นวันเงินเดือนออก ' + formatThaiDateWithDow(pInfo.paydayYmd) + ' แล้ว ✓');
+    }
+    function toggleCustomPaydayEditor() {
+      var box = document.getElementById('customPaydayEditorBox');
+      if (!box) return;
+      var pInfo = getPaydayInfoForBillingYm(selectedPaymentYm);
+      var inp = document.getElementById('customPaydayDateInput');
+      if (inp) inp.value = pInfo.paydayYmd;
+      box.classList.toggle('hidden');
+    }
+    function saveCustomPaydayOverride() {
+      var inp = document.getElementById('customPaydayDateInput');
+      var val = inp && inp.value;
+      if (!val) return;
+      state.customPaydays = state.customPaydays || {};
+      state.customPaydays[selectedPaymentYm] = val;
+      paymentStampDateManual = false;
+      persistState(false);
+      document.getElementById('customPaydayEditorBox').classList.add('hidden');
+      renderPaymentsView();
+      renderDashboard();
+      showToast('บันทึกวันเงินเดือนออกสำหรับจ่ายรอบ ' + formatThaiYmFull(selectedPaymentYm) + ' เป็น ' + formatThaiDateWithDow(val) + ' แล้ว ✓');
+    }
+    function clearCustomPaydayOverride() {
+      if (state.customPaydays && state.customPaydays[selectedPaymentYm]) {
+        delete state.customPaydays[selectedPaymentYm];
+        persistState(false);
+      }
+      paymentStampDateManual = false;
+      document.getElementById('customPaydayEditorBox').classList.add('hidden');
+      renderPaymentsView();
+      renderDashboard();
+      showToast('คืนค่าการคำนวณวันเงินเดือนออกตามปฏิทินวันหยุดธนาคารอัตโนมัติแล้ว ✓');
     }
     function setPaymentCatFilter(cat) {
       selectedPaymentCatFilter = cat;
@@ -2177,17 +2459,50 @@
     }
 
     function renderPaymentsView() {
+      var activeBillingYm = getActiveBillingYmForToday();
       document.getElementById('paymentMonthPicker').value = selectedPaymentYm;
 
-      // Render 6 Quick Month Buttons around CURRENT_YM / selectedPaymentYm
-      var mBtnsHtml = '';
-      for (var mOff = -1; mOff <= 12; mOff++) {
-        var ymCand = addMonthsToYm(CURRENT_YM, mOff);
-        var isAct = ymCand === selectedPaymentYm;
-        mBtnsHtml += '<button type="button" onclick="setPaymentMonthDirect(\'' + ymCand + '\')" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ' +
-          (isAct ? 'pill-active' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100') + '">' + formatThaiYm(ymCand) + '</button>';
+      var backBtn = document.getElementById('payBackActiveCycleBtn');
+      if (backBtn) backBtn.classList.toggle('hidden', selectedPaymentYm === activeBillingYm);
+
+      // Build clean Billing-Cycle Dropdown showing both Billing Month & Funding Payday!
+      var cycleSel = document.getElementById('paymentCycleSelect');
+      if (cycleSel) {
+        var ymList = [];
+        for (var mOff = -2; mOff <= 14; mOff++) {
+          var cand = addMonthsToYm(CURRENT_YM, mOff);
+          if (ymList.indexOf(cand) === -1) ymList.push(cand);
+        }
+        if (ymList.indexOf(selectedPaymentYm) === -1) ymList.push(selectedPaymentYm);
+        ymList.sort();
+        var optHtml = '';
+        ymList.forEach(function(ym) {
+          var info = getPaydayInfoForBillingYm(ym);
+          var prefix = (ym === activeBillingYm) ? '★ รอบจ่ายปัจจุบัน — ' : '';
+          var lbl = prefix + 'เรียกเก็บ ' + formatThaiYmFull(ym) + ' (จ่ายด้วยเงินเดือนออก ' + formatThaiDateWithDow(info.paydayYmd) + ')';
+          optHtml += '<option value="' + ym + '"' + (ym === selectedPaymentYm ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
+        });
+        optHtml += '<option value="__PICK_MONTH__">📅 เลือกเดือนเรียกเก็บอื่นจากปฏิทิน...</option>';
+        cycleSel.innerHTML = optHtml;
       }
-      document.getElementById('paymentMonthQuickBtns').innerHTML = mBtnsHtml;
+
+      var pInfo = getPaydayInfoForBillingYm(selectedPaymentYm);
+      var headlineEl = document.getElementById('payCyclePaydayHeadline');
+      var subnoteEl = document.getElementById('payCyclePaydaySubnote');
+      if (headlineEl) {
+        headlineEl.textContent = '💰 เงินเดือนออก ' + formatThaiDateWithDow(pInfo.paydayYmd) + ' → ใช้จ่ายค่างวดที่เรียกเก็บในเดือน ' + formatThaiYmFull(selectedPaymentYm);
+      }
+      if (subnoteEl) {
+        subnoteEl.textContent = 'รอบเงินเดือนสิ้นเดือน ' + formatThaiYmFull(pInfo.salaryYm) + ' (' + pInfo.shiftNote + ')';
+      }
+
+      var stampInp = document.getElementById('paymentStampDateInput');
+      if (stampInp && !paymentStampDateManual) {
+        stampInp.value = getDefaultStampDateForBillingYm(selectedPaymentYm);
+      }
+
+      var boxLbl = document.getElementById('payTotalBoxLabel');
+      if (boxLbl) boxLbl.textContent = 'ยอดเรียกเก็บ ' + formatThaiYm(selectedPaymentYm);
 
       var allItems = getActivePaymentsForYm(selectedPaymentYm);
       var totalAmt = 0, paidAmt = 0, unpaidCnt = 0, paidCnt = 0;
@@ -2230,10 +2545,11 @@
 
       var container = document.getElementById('paymentChecklistContainer');
       if (items.length === 0) {
-        container.innerHTML = '<div class="col-span-full card-surface p-6 text-center text-slate-500 text-sm">ไม่มีรายการในหมวดที่เลือกของเดือน ' + escapeHtml(formatThaiYmFull(selectedPaymentYm)) + '</div>';
+        container.innerHTML = '<div class="col-span-full card-surface p-6 text-center text-slate-500 text-sm">ไม่มีรายการในหมวดที่เลือกของรอบเรียกเก็บ ' + escapeHtml(formatThaiYmFull(selectedPaymentYm)) + '</div>';
         return;
       }
 
+      var maxDaysInBillingYm = daysInYm(selectedPaymentYm);
       var html = '';
       items.forEach(function(it) {
         var r = it.rule;
@@ -2246,6 +2562,8 @@
           badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">' + escapeHtml(r.category || 'รายเดือน') + '</span>';
         }
         var hasSlip = Boolean(st.slipData || st.slipDriveUrl);
+        var actualDueDay = Math.min(maxDaysInBillingYm, Math.max(1, Number(r.dueDay) || 1));
+        var dueDateYmd = selectedPaymentYm + '-' + pad2(actualDueDay);
 
         html += '<div class="card-surface p-3.5 flex flex-col justify-between gap-3 ' + (st.paid ? 'bg-emerald-50/50 border-emerald-200' : '') + '">' +
           '<div class="flex items-start gap-2.5">' +
@@ -2258,8 +2576,10 @@
                 '<span class="font-bold text-sm ' + (st.paid ? 'line-through text-slate-500' : 'text-slate-900') + '">' + escapeHtml(r.title) + '</span>' +
                 badge +
               '</div>' +
-              '<p class="text-xs text-slate-500 mt-0.5">ทุกวันที่ ' + (r.dueDay || 1) + (r.note ? ' · ' + escapeHtml(r.note) : '') + '</p>' +
-              (st.paid && st.paidAt ? '<p class="text-[11px] text-emerald-700 font-semibold mt-0.5">จ่ายแล้วเมื่อ ' + escapeHtml(st.paidAt) + '</p>' : '') +
+              '<p class="text-xs text-slate-500 mt-0.5">ครบกำหนดเรียกเก็บ ' + formatThaiDate(dueDateYmd) + ' · จ่ายจากเงินออก ' + formatThaiDate(pInfo.paydayYmd) + (r.note ? ' · ' + escapeHtml(r.note) : '') + '</p>' +
+              (st.paid
+                ? '<p class="text-[11px] text-emerald-700 font-semibold mt-0.5">✓ จ่ายแล้วเมื่อ ' + formatThaiDate(st.paidAt || pInfo.paydayYmd) + ' (สำหรับค่างวด ' + formatThaiYm(selectedPaymentYm) + ')</p>'
+                : '') +
             '</div>' +
           '</div>' +
           '<div class="flex items-center justify-between pt-2 border-t border-slate-100 pl-9">' +
@@ -2285,7 +2605,7 @@
       cur.paid = !cur.paid;
       cur.ruleId = ruleId;
       cur.ym = selectedPaymentYm;
-      cur.paidAt = cur.paid ? TODAY_YMD : '';
+      cur.paidAt = cur.paid ? getActiveStampDateValue() : '';
       var rule = state.paymentRules.find(function(x) { return x.id === ruleId; });
       if (rule) cur.amountPaid = cur.paid ? rule.amount : 0;
       state.paymentStatuses[key] = cur;
@@ -2309,7 +2629,7 @@
       compressImageFile(file, function(base64, fname) {
         var cur = state.paymentStatuses[key] || { ruleId: ruleId, ym: selectedPaymentYm, paid: true };
         cur.ruleId = ruleId; cur.ym = selectedPaymentYm; cur.paid = true;
-        cur.paidAt = cur.paidAt || TODAY_YMD;
+        cur.paidAt = cur.paidAt || getActiveStampDateValue();
         cur.slipData = base64;
         cur.slipFileName = 'slip_' + selectedPaymentYm + '_' + fname;
         cur.slipDriveUrl = '';
@@ -5356,11 +5676,17 @@
       var dtObj = new Date(Number(pDt[0]), Number(pDt[1]) - 1, Number(pDt[2]));
       document.getElementById('dashTodayLabel').textContent = 'วัน' + THAI_DOW[dtObj.getDay()] + 'ที่ ' + formatThaiDate(TODAY_YMD);
 
-      var bills = getActivePaymentsForYm(CURRENT_YM);
+      var activePayYm = getActiveBillingYmForToday();
+      var activePayInfo = getPaydayInfoForBillingYm(activePayYm);
+      var dashCycleEl = document.getElementById('dashBillsCycleLabel');
+      if (dashCycleEl) {
+        dashCycleEl.textContent = '1. บิลรอบ ' + formatThaiYm(activePayYm) + ' (เงินออก ' + formatThaiDate(activePayInfo.paydayYmd).split(' ').slice(0, 2).join(' ') + ')';
+      }
+      var bills = getActivePaymentsForYm(activePayYm);
       var paidCnt = 0, remAmt = 0;
       bills.forEach(function(b) { if (b.status.paid) paidCnt++; else remAmt += Number(b.rule.amount) || 0; });
       document.getElementById('dashBillsSummary').textContent = paidCnt + ' / ' + bills.length + ' บิล';
-      document.getElementById('dashBillsRemaining').textContent = remAmt > 0 ? ('รอจ่าย ' + formatMoney(remAmt) + ' ฿ →') : 'จ่ายครบเดือนนี้แล้ว ✓';
+      document.getElementById('dashBillsRemaining').textContent = remAmt > 0 ? ('รอจ่าย ' + formatMoney(remAmt) + ' ฿ →') : ('จ่ายครบรอบ ' + formatThaiYm(activePayYm) + ' แล้ว ✓');
 
       var yrExp = 0, fuelExp = 0;
       (state.transactions || []).forEach(function(tx) {
@@ -5604,6 +5930,9 @@
           };
         });
         state.paymentStatuses = stMap;
+        if (!userManuallyPickedPaymentYm) {
+          selectedPaymentYm = getActiveBillingYmForToday();
+        }
       }
       if (d.Transactions && d.Transactions.length) {
         var prevTxMap = {};
@@ -5913,7 +6242,7 @@
       reader.readAsText(file);
     }
 
-    var APP_BUILD_ID = 'b1798028587';
+    var APP_BUILD_ID = 'b1798589946';
 
     async function checkLatestBuildOnServer() {
       try {
